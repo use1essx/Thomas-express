@@ -97,7 +97,7 @@ React 負責 user interface；Backend 負責資料驗證、登入狀態、配送
 - [x] **Milestone 2 — 登入：**登入、登出、保持登入狀態及基本資料隔離已實作並驗證。
 - [x] **Milestone 3 — 寄件與查詢：**兩種交收方式、tracking number、寄出／接收、詳情及持久儲存已實作並驗證。
 - [x] **Milestone 4 — 配送與交收：**營運頁面、合法轉換、事件紀錄、收件碼及並行交收限制已實作並驗證。
-- [ ] **Milestone 5 — 地圖與整合：**地圖、完整 demo、測試及文件已完成；獨立 PR review 尚待組員處理。
+- [ ] **Milestone 5 — 地圖與整合：**地圖、完整 demo、測試及文件已完成；[Draft PR #7](https://github.com/use1essx/Thomas-express/pull/7) 已建立，獨立 review 尚待組員處理。
 
 每個 milestone 可拆成小 task branch；更改 business rule 時加入對應測試，避免一次加入整套未驗證功能。
 

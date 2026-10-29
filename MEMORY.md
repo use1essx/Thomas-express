@@ -22,4 +22,4 @@ Phase 1 implemented on feature/phase-one-app; 26 API/persistence/startup tests a
 
 ## Next steps
 
-Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another if the app is stopped. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`. Verify current Git/PR status before further work; do not merge main without review.
+Draft PR: https://github.com/use1essx/Thomas-express/pull/7. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another if the app is stopped. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`. Verify current Git/PR status before further work; do not merge main without review.

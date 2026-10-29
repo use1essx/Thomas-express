@@ -48,13 +48,13 @@ Re-run commands from README. Browser screenshots/traces are local artifacts unde
 5. Actual database restart initially lost recent records on Windows because standalone mongod was force-stopped before journal flushing. Required `j: true` acknowledgment in the application MongoClient; persistence test then passed and the expanded 26-case suite passed.
 6. Startup cleanup was reviewed to close an already-connected MongoClient when configuration validation fails. Added actual-process tests for startup and invalid-secret exit; both passed.
 
-## Remaining checks
-
-### Fresh-worktree verification — 29 October 2026, 23:04 HKT
+## Fresh-worktree verification — 29 October 2026, 23:04 HKT
 
 The same Codex agent created a separate detached worktree at source commit `fd1c59b`, with no copied node_modules, runtime database, secrets or build output. Ran `npm ci` (180 packages installed, audit reported zero vulnerabilities), `npm run check` (26/26 tests and build passed), `npm run test:e2e` (8/8 passed) and `npm run format:check` (passed). `git status --short` remained empty. This checks reproducibility from committed source on the same machine; cached download binaries and npm cache may be reused.
 
-Independent human review, whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
+## Remaining checks
+
+Independent human review ([Draft PR #7](https://github.com/use1essx/Thomas-express/pull/7)), whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
 
 For future records, include timestamp, actor, source commit, environment, synthetic input, command/steps, observed results and evidence. Keep planned scenarios separate from execution records.
 
