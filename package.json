@@ -1,0 +1,42 @@
+{
+  "name": "thomas-express",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "db": "node --env-file-if-exists=.env scripts/database.js",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "dev": "concurrently -k -n API,WEB npm:dev:api npm:dev:web",
+    "dev:api": "node --env-file-if-exists=.env --watch server/index.js",
+    "dev:web": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:e2e": "playwright test",
+    "check": "npm test && npm run build",
+    "format": "prettier --write src server scripts shared tests *.js *.json index.html",
+    "format:check": "prettier --check src server scripts shared tests *.js *.json index.html"
+  },
+  "dependencies": {
+    "cookie": "^2.0.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "helmet": "^8.3.0",
+    "lucide-react": "^1.64.0",
+    "mongodb": "^7.7.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@vitejs/plugin-react": "^6.1.2",
+    "concurrently": "^10.0.6",
+    "mongodb-memory-server": "^11.3.0",
+    "prettier": "^3.9.10",
+    "supertest": "^7.3.1",
+    "vite": "^8.3.5"
+  }
+}
