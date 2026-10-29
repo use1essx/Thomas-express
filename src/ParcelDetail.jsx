@@ -11,9 +11,10 @@ import {
   Truck,
 } from 'lucide-react';
 import { flows, isComplete, isReady, statuses } from '../shared/catalog.js';
-import { api, dateTime, navigate } from './api.js';
+import { api, navigate } from './api.js';
 import { Busy, Field, Status } from './components.jsx';
 import RouteMap from './RouteMap.jsx';
+import { useLanguage } from './Language.jsx';
 
 const nextLabels = {
   collected: 'Mark as collected',
@@ -23,6 +24,7 @@ const nextLabels = {
 };
 
 export default function ParcelDetail({ id, user, onChanged }) {
+  const { t, placeName, dateTime } = useLanguage();
   const [shipment, setShipment] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -95,9 +97,9 @@ export default function ParcelDetail({ id, user, onChanged }) {
   if (!shipment)
     return error ? (
       <div className="error-banner" role="alert">
-        {error}
+        {t(error)}
         <button className="text-button" onClick={() => navigate('/')}>
-          Back to parcels
+          {t('Back to parcels')}
         </button>
       </div>
     ) : (
@@ -110,12 +112,12 @@ export default function ParcelDetail({ id, user, onChanged }) {
   return (
     <>
       <button className="back-link" onClick={() => navigate(user.isOperator ? '/operations' : '/')}>
-        <ArrowLeft size={16} /> Back to parcels
+        <ArrowLeft size={16} /> {t('Back to parcels')}
       </button>
       <div className="page-heading detail-heading">
         <div>
-          <span className="section-kicker">EVERY STEP, IN SIGHT</span>
-          <h1>Parcel details</h1>
+          <span className="section-kicker">{t('EVERY STEP, IN SIGHT')}</span>
+          <h1>{t('Parcel details')}</h1>
           <p className="tracking-heading" data-testid="tracking-number">
             {s.trackingNumber}
           </p>
@@ -126,7 +128,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
             className="icon-button"
             onClick={refresh}
             disabled={busy}
-            aria-label="Refresh parcel"
+            aria-label={t('Refresh parcel')}
           >
             <RefreshCw size={18} />
           </button>
@@ -134,21 +136,21 @@ export default function ParcelDetail({ id, user, onChanged }) {
       </div>
       {error && (
         <div className="error-banner" role="alert">
-          {error}
+          {t(error)}
         </div>
       )}
       {success && (
         <div className="success-banner" role="status">
-          {success}
+          {t(success)}
         </div>
       )}
       <div className="detail-grid">
         <div className="detail-main">
           <section className="panel route-panel">
             <div className="panel-heading">
-              <h2>The journey</h2>
+              <h2>{t('The journey')}</h2>
               <span className="subtle-tag">
-                {s.mode === 'pickup' ? 'PICKUP POINT' : 'DOOR TO DOOR'}
+                {t(s.mode === 'pickup' ? 'PICKUP POINT' : 'DOOR TO DOOR')}
               </span>
             </div>
             <RouteMap shipment={s} />
@@ -156,8 +158,8 @@ export default function ParcelDetail({ id, user, onChanged }) {
               <div>
                 <span className="stop-dot origin-dot" />
                 <span>
-                  <small>FROM</small>
-                  <strong>{s.origin.name}</strong>
+                  <small>{t('FROM')}</small>
+                  <strong>{placeName(s.origin)}</strong>
                   <span>{s.senderAddress}</span>
                 </span>
               </div>
@@ -165,8 +167,8 @@ export default function ParcelDetail({ id, user, onChanged }) {
               <div>
                 <span className="stop-dot destination-dot" />
                 <span>
-                  <small>TO</small>
-                  <strong>{s.pickupPoint?.name ?? s.destination.name}</strong>
+                  <small>{t('TO')}</small>
+                  <strong>{placeName(s.pickupPoint ?? s.destination)}</strong>
                   <span>{s.receiverAddress}</span>
                 </span>
               </div>
@@ -174,35 +176,37 @@ export default function ParcelDetail({ id, user, onChanged }) {
           </section>
           <section className="panel parcel-info">
             <div className="panel-heading">
-              <h2>A little about this parcel</h2>
+              <h2>{t('A little about this parcel')}</h2>
               <Package size={19} />
             </div>
             <div className="info-grid">
               <div>
-                <small>CONTENTS</small>
+                <small>{t('CONTENTS')}</small>
                 <strong>{s.description}</strong>
               </div>
               <div>
-                <small>WEIGHT</small>
-                <strong>{s.weight} kg</strong>
+                <small>{t('WEIGHT')}</small>
+                <strong>
+                  {s.weight} {t('kg')}
+                </strong>
               </div>
               <div>
-                <small>SENDER</small>
+                <small>{t('SENDER')}</small>
                 <strong>{s.senderName}</strong>
                 <span>{s.senderPhone}</span>
               </div>
               <div>
-                <small>RECEIVER</small>
+                <small>{t('RECEIVER')}</small>
                 <strong>{s.receiverName}</strong>
                 <span>{s.receiverPhone}</span>
               </div>
               <div>
-                <small>CREATED</small>
+                <small>{t('CREATED')}</small>
                 <strong>{dateTime(s.createdAt)}</strong>
               </div>
               <div>
-                <small>COURIER</small>
-                <strong>{s.courier ?? 'Awaiting assignment'}</strong>
+                <small>{t('COURIER')}</small>
+                <strong>{s.courier ?? t('Awaiting assignment')}</strong>
               </div>
             </div>
           </section>
@@ -210,19 +214,23 @@ export default function ParcelDetail({ id, user, onChanged }) {
             <section className="receipt-panel">
               <ShieldCheck size={27} />
               <div>
-                <span className="section-kicker">A SAFE HANDOVER</span>
-                <h2>{s.mode === 'pickup' ? 'Your pickup code' : 'Your delivery code'}</h2>
-                <p>Share this code with the person handing over your parcel.</p>
+                <span className="section-kicker">{t('A SAFE HANDOVER')}</span>
+                <h2>{t(s.mode === 'pickup' ? 'Your pickup code' : 'Your delivery code')}</h2>
+                <p>{t('Share this code with the person handing over your parcel.')}</p>
                 {receipt ? (
                   <>
                     <div className="receipt-code" data-testid="receipt-code">
                       {receipt.code}
                     </div>
-                    <small>Valid until {dateTime(receipt.expiresAt)} · Hong Kong time</small>
+                    <small>
+                      {t('Valid until {date} · Hong Kong time', {
+                        date: dateTime(receipt.expiresAt),
+                      })}
+                    </small>
                   </>
                 ) : (
                   <button className="button dark" onClick={reveal} disabled={busy}>
-                    <Eye size={16} /> Reveal code
+                    <Eye size={16} /> {t('Reveal code')}
                   </button>
                 )}
               </div>
@@ -232,7 +240,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
         <aside className="detail-aside">
           <section className="panel timeline-panel">
             <div className="panel-heading">
-              <h2>Delivery timeline</h2>
+              <h2>{t('Delivery timeline')}</h2>
               <span className="live-dot" />
             </div>
             <ol className="timeline">
@@ -247,10 +255,14 @@ export default function ParcelDetail({ id, user, onChanged }) {
                   <div>
                     <strong>
                       {event.kind === 'assignment'
-                        ? event.note
+                        ? event.note.startsWith('Assigned to ')
+                          ? t('Assigned to {courier}', {
+                              courier: event.note.slice('Assigned to '.length),
+                            })
+                          : event.note
                         : event.kind === 'code_reissued'
-                          ? 'Receipt code reissued'
-                          : statuses[event.status]}
+                          ? t('Receipt code reissued')
+                          : t(statuses[event.status])}
                     </strong>
                     <span>{dateTime(event.at)}</span>
                     <small>{event.actorName}</small>
@@ -262,21 +274,21 @@ export default function ParcelDetail({ id, user, onChanged }) {
               <div className="timeline-next">
                 <span className="timeline-next-dot" />
                 <span>
-                  Up next
+                  {t('Up next')}
                   <br />
-                  <strong>{statuses[next]}</strong>
+                  <strong>{t(statuses[next])}</strong>
                 </span>
               </div>
             )}
-            <p className="time-note">All times shown in Hong Kong time.</p>
+            <p className="time-note">{t('All times shown in Hong Kong time.')}</p>
           </section>
           {user.isOperator && (
             <section className="panel operation-panel">
               <div className="panel-heading">
-                <h2>Parcel desk</h2>
+                <h2>{t('Parcel desk')}</h2>
                 <Truck size={19} />
               </div>
-              <p className="muted">Record the next step in this delivery.</p>
+              <p className="muted">{t('Record the next step in this delivery.')}</p>
               {s.status === 'pending_collection' && (
                 <form
                   onSubmit={(e) => {
@@ -295,7 +307,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
                     placeholder="Demo Courier A"
                   />
                   <button className="button outline full-width" disabled={busy}>
-                    Assign courier
+                    {t('Assign courier')}
                   </button>
                 </form>
               )}
@@ -305,7 +317,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
                   disabled={busy || !s.courier}
                   onClick={() => action('/transition', { status: next })}
                 >
-                  {nextLabels[next]}
+                  {t(nextLabels[next])}
                   <ArrowRight size={16} />
                 </button>
               )}
@@ -330,7 +342,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
                       placeholder="6 digits from receiver"
                     />
                     <button className="button primary full-width" disabled={busy}>
-                      Confirm handover
+                      {t('Confirm handover')}
                       <Check size={16} />
                     </button>
                   </form>
@@ -340,21 +352,23 @@ export default function ParcelDetail({ id, user, onChanged }) {
                     onClick={() => {
                       if (
                         window.confirm(
-                          'Reissue the receipt code? The previous code will stop working.',
+                          t('Reissue the receipt code? The previous code will stop working.'),
                         )
                       )
                         action('/receipt/reissue', {});
                     }}
                   >
-                    Reissue receipt code
+                    {t('Reissue receipt code')}
                   </button>
-                  <small className="muted">24-hour validity · locks after 5 wrong attempts</small>
+                  <small className="muted">
+                    {t('24-hour validity · locks after 5 wrong attempts')}
+                  </small>
                 </>
               )}
               {isComplete(s.status) && (
                 <div className="complete-note">
                   <ShieldCheck size={22} />
-                  <strong>Safely handed over.</strong>
+                  <strong>{t('Safely handed over.')}</strong>
                   <span>{dateTime(s.completedAt)}</span>
                 </div>
               )}

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Home, MapPin, Package, Check } from 'lucide-react';
 import { api, navigate } from './api.js';
 import { Field } from './components.jsx';
+import { useLanguage } from './Language.jsx';
 
 export default function NewShipment({ user, contacts, points, locations, onCreated }) {
+  const { t, placeName } = useLanguage();
   const [values, setValues] = useState({
     senderName: user.displayName,
     senderPhone: '',
@@ -54,10 +56,10 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
         required
         aria-invalid={Boolean(errors[key])}
       >
-        {placeholder && <option value="">{placeholder}</option>}
+        {placeholder && <option value="">{t(placeholder)}</option>}
         {options.map((o) => (
           <option key={o.id} value={o.id}>
-            {o.name ?? o.displayName}
+            {o.name ? placeName(o) : o.displayName}
           </option>
         ))}
       </select>
@@ -85,13 +87,13 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
   return (
     <>
       <button className="back-link" onClick={() => navigate('/')}>
-        <ArrowLeft size={16} /> Back to parcels
+        <ArrowLeft size={16} /> {t('Back to parcels')}
       </button>
       <div className="page-heading">
         <div>
-          <span className="section-kicker">A NEW DELIVERY STORY</span>
-          <h1>Send something good.</h1>
-          <p>A few details, and your parcel is on its way.</p>
+          <span className="section-kicker">{t('A NEW DELIVERY STORY')}</span>
+          <h1>{t('Send something good.')}</h1>
+          <p>{t('A few details, and your parcel is on its way.')}</p>
         </div>
         <span className="heading-icon">
           <Package size={27} />
@@ -102,8 +104,8 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
           <div className="form-section-title">
             <span>01</span>
             <div>
-              <h2>From you</h2>
-              <p>Where should we collect the parcel?</p>
+              <h2>{t('From you')}</h2>
+              <p>{t('Where should we collect the parcel?')}</p>
             </div>
           </div>
           <div className="form-grid">
@@ -125,8 +127,8 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
           <div className="form-section-title">
             <span>02</span>
             <div>
-              <h2>To someone</h2>
-              <p>Choose how your parcel meets its receiver.</p>
+              <h2>{t('To someone')}</h2>
+              <p>{t('Choose how your parcel meets its receiver.')}</p>
             </div>
           </div>
           <div className="delivery-choices">
@@ -147,8 +149,8 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
                 />
                 <Icon size={22} />
                 <span>
-                  <strong>{title}</strong>
-                  <small>{subtitle}</small>
+                  <strong>{t(title)}</strong>
+                  <small>{t(subtitle)}</small>
                 </span>
                 <span className="choice-check">{values.mode === mode && <Check size={12} />}</span>
               </label>
@@ -185,8 +187,8 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
           <div className="form-section-title">
             <span>03</span>
             <div>
-              <h2>The little details</h2>
-              <p>Tell us what is travelling.</p>
+              <h2>{t('The little details')}</h2>
+              <p>{t('Tell us what is travelling.')}</p>
             </div>
           </div>
           <div className="form-grid">
@@ -204,15 +206,15 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
         </section>
         {error && (
           <div className="error-banner" role="alert">
-            {error}
+            {t(error)}
           </div>
         )}
         <div className="form-actions">
           <p>
-            <Check size={15} /> A unique tracking number is created automatically.
+            <Check size={15} /> {t('A unique tracking number is created automatically.')}
           </p>
           <button type="submit" className="button primary" disabled={busy}>
-            {busy ? 'Creating shipment…' : 'Confirm shipment'}
+            {t(busy ? 'Creating shipment…' : 'Confirm shipment')}
             <ArrowRight size={17} />
           </button>
         </div>

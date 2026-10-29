@@ -1739,6 +1739,59 @@ small {
   color: #8d9b7c;
 }
 
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 8px;
+  color: var(--ink);
+  background: white;
+  flex-shrink: 0;
+}
+.language-selector select {
+  min-height: 44px;
+  min-width: 115px;
+  max-width: 155px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.login-panel-top {
+  flex-wrap: wrap;
+}
+html[lang='zh-HK'] h1,
+html[lang='zh-HK'] h2,
+html[lang='zh-HK'] .section-kicker {
+  letter-spacing: 0;
+}
+@media (max-width: 700px) {
+  .topbar-right {
+    gap: 7px;
+  }
+  .topbar-right .service-tag {
+    display: none;
+  }
+  .topbar-right .prototype-tag {
+    display: none;
+  }
+  .breadcrumb {
+    min-width: 0;
+  }
+  .breadcrumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .language-selector select {
+    min-width: 110px;
+    font-size: 11px;
+  }
+}
+
 @media (min-width: 1600px) {
   .workspace main {
     padding-top: 45px;

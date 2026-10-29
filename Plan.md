@@ -4,7 +4,7 @@
 
 **狀態：**按本次對話整理的第一階段計劃；用戶已認同以下方向，仍需全組確認。
 
-**實際進度：**用戶其後授權執行本計劃；React／Express／MongoDB prototype 已實作，26 個 API／持久化／啟動測試及 8 個瀏覽器測試已通過。獨立 PR review、全組確認及第二位組員重現仍未完成。詳見 [測試紀錄](docs/testing.md)。
+**實際進度：**用戶其後授權執行本計劃，並要求加入 zh-HK 切換。React／Express／MongoDB prototype 及語言設定已實作；33 個 unit／API／持久化／啟動測試及 11 個瀏覽器測試已通過。獨立 PR review、全組確認及第二位組員重現仍未完成。詳見 [測試紀錄](docs/testing.md)。
 
 **Goal：**建立一個本地包裹配送 prototype，讓 Sender 建立寄件單、Receiver 追蹤及驗證收件，並讓工作人員記錄配送進度。
 
@@ -21,6 +21,7 @@
 | 產品 | Thomas Express；參考 SF Express 流程的獨立教學 prototype，並非官方產品或整合 |
 | 業務 | 香港本地 Sender → Receiver 包裹配送；由配送服務處理運送 |
 | Frontend | 使用 React；按 responsive web app 理解，手機及電腦瀏覽器均可使用 |
+| 語言 | English／繁體中文（香港）可切換；登入頁及登入後均可選擇，記住瀏覽器選擇，保留表單資料 |
 | Database | MongoDB；先以本地開發及模擬資料為原則 |
 | 登入 | 帳號／密碼登入、登出、保持登入狀態；完整角色權限管理延後 |
 | 交收 | 同時支援上門交收及自提點取件 |
@@ -42,6 +43,8 @@ React 負責 user interface；Backend 負責資料驗證、登入狀態、配送
 - **收件碼：**供對應 Receiver 查看，再由交收人員輸入驗證；tracking number 不作為領件憑證。
 
 ### B. Backend 與簡單營運頁面
+
+Customer 與 Staff／operator 使用同一個 React App、API 及 MongoDB；根據登入帳戶顯示營運入口，Backend 另外檢查 operator 身份。現階段並非兩個獨立 application。
 
 - 提供登入、登出、登入狀態查詢、寄件單建立／查詢及自提點列表等 API 能力。
 - 記錄收件、配送安排及配送進度，讓工作人員可操作更新；Staff／Courier 是業務角色描述，第一階段不建完整分角色介面或權限設定功能。

@@ -19,6 +19,17 @@
 | T11 | Two concurrent handovers | Exactly one success and one completion event | Passed against real MongoDB |
 | T12 | Wrong login, session expiry, logout and cross-origin writes | No unauthorized session/use/write | Passed in API/browser checks |
 | T13 | Desktop/mobile search, empty state and route map | Usable layout without horizontal overflow; map labelled illustrative | Passed at 1440×1000 and 390×844; screenshots inspected |
+| T14 | Change English/zh-HK before and after login | Translate UI, status, dates and known errors; preserve session/form data; remember choice on refresh/logout | Passed in 7 localization unit checks and 3 added browser scenarios |
+
+## Language follow-up — 29 October 2026, 23:31 HKT
+
+- **Actor/source:** Codex, authorized by the user's request for selectable zh-HK; changes on `feature/zh-hk-language`, based on Phase 1 commit `6f11ac9`. Same Windows/Node/dependency environment as below; no new dependencies or database schema changes.
+- **Test-first evidence:** seven localization checks failed against placeholder helpers; after implementation all seven passed. The browser language scenario initially failed because the selector was absent, then passed after UI integration.
+- **Final commands:** `npm run check` passed all **33** unit/API/persistence/startup checks and production build; `npm run test:e2e` passed all **11** browser cases; `npm run format:check` passed.
+- **Language scenarios:** login errors and document title/lang, preference after refresh/login/logout, switching back to English, mobile form-data preservation and pickup creation, unchanged account/data identifiers, localized statuses/Hong Kong dates, and operator receipt-code errors/reissue.
+- **Visual evidence:** inspected local `test-results/zh-hk-mobile-detail.png` and `test-results/zh-hk-operator.png`. Artifacts remain Git-ignored. The original eight English browser cases still pass.
+- Human review, whole-team confirmation and second-member setup reproduction remain pending; no CI execution is claimed.
+- Language implementation commit: `42a4ac7`; [Draft PR #8](https://github.com/use1essx/Thomas-express/pull/8) is based on the still-open Phase 1 PR #7.
 
 ## Execution record — 29 October 2026, 22:55–23:00 HKT
 

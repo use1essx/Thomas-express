@@ -14,6 +14,13 @@ A local parcel delivery and tracking prototype, inspired by SF Express workflows
 - Phase 1 implementation is available: React web app, Express API and local MongoDB. See [test evidence](docs/testing.md) for executed checks and remaining review work.
 - Supports doorstep delivery and pickup points, sender/receiver views, simulated routes and one-time receipt codes.
 - Basic login and a seeded operator account are implemented; a full Staff/Courier role hierarchy is deferred.
+- English and 繁體中文（香港）are selectable on login and in the workspace; the browser remembers the choice.
+
+## Customer and staff / 用戶及營運介面
+
+This is **one React app with two uses**, sharing the same API and database. Customer accounts (`alice`, `bob`, `charlie`) create shipments and view their sent/received parcels. The demo staff account (`operator`) also has an Operations page to assign a courier, update delivery and confirm handover. Operational actions are checked by the Backend; changing the language or URL does not grant staff access. Separate customer/staff applications and a full staff-role hierarchy are not part of this phase.
+
+Use the language selector on the login page or at the top right after login to choose **English** or **繁體中文（香港）**. English is the default. The choice is saved in localStorage for this browser/origin and survives refresh and logout; switching language preserves the current form, shipment data and session. Dates remain in Hong Kong time and use the selected language's format. Names, addresses, descriptions and tracking numbers retain their original values.
 
 ## Phase 1 workflow / 第一階段流程
 

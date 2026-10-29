@@ -11,6 +11,10 @@ User authorization: execute the full Plan.md, 2026-10-29. No delegation.
 Implementation defaults are recorded in findings.md. Plan.md remains the product plan.
 Team approval and independent PR review cannot be fabricated or substituted by this execution.
 
+## Follow-up: English / zh-HK language choice
+
+6. Complete (technical): shared locale setting and visible selectors on login/workspace; UI/status/error translations, localized dates and browser preference persistence preserve form data and sessions. Combined Customer/operator app and API boundaries unchanged. 33 unit/API checks and 11 browser cases, build and formatting passed. Draft PR #8 (based on PR #7): https://github.com/use1essx/Thomas-express/pull/8. Human review remains pending.
+
 ## Errors
 
 - Docker CLI exists but Docker Desktop engine is not running. Use a downloaded local MongoDB binary via mongodb-memory-server; the development DB uses a persistent .data directory.

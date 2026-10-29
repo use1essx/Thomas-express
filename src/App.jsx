@@ -22,6 +22,7 @@ import Login from './Login.jsx';
 import NewShipment from './NewShipment.jsx';
 import ParcelDetail from './ParcelDetail.jsx';
 import RouteMap from './RouteMap.jsx';
+import { LanguageSelector, useLanguage } from './Language.jsx';
 
 function useRoute() {
   const [route, setRoute] = useState(window.location.hash.slice(1) || '/');
@@ -34,6 +35,7 @@ function useRoute() {
 }
 
 function Workspace({ user, onLogout }) {
+  const { t } = useLanguage();
   const route = useRoute();
   const [shipments, setShipments] = useState([]);
   const [contacts, setContacts] = useState([]);
@@ -109,28 +111,28 @@ function Workspace({ user, onLogout }) {
           document.getElementById('main-content')?.focus();
         }}
       >
-        Skip to content
+        {t('Skip to content')}
       </a>
       <aside className="sidebar">
         <Brand />
-        <span className="sidebar-label">YOUR WORKSPACE</span>
-        <nav aria-label="Main navigation">
+        <span className="sidebar-label">{t('YOUR WORKSPACE')}</span>
+        <nav aria-label={t('Main navigation')}>
           <button
             className={route !== '/new' && !isOperations ? 'active' : ''}
             onClick={() => navigate('/')}
           >
-            <LayoutDashboard size={19} /> Overview
+            <LayoutDashboard size={19} /> {t('Overview')}
             <span className="nav-active-dot" />
           </button>
           <button className={route === '/new' ? 'active' : ''} onClick={() => navigate('/new')}>
-            <Send size={19} /> Create shipment
+            <Send size={19} /> {t('Create shipment')}
           </button>
           {user.isOperator && (
             <button
               className={isOperations ? 'active' : ''}
               onClick={() => navigate('/operations')}
             >
-              <Truck size={19} /> Operations
+              <Truck size={19} /> {t('Operations')}
             </button>
           )}
         </nav>
@@ -140,19 +142,19 @@ function Workspace({ user, onLogout }) {
             <i />
             <i />
           </span>
-          <h3>A city of connections.</h3>
-          <p>A little care goes a long way. Thanks for sending with us.</p>
-          <span>LOCAL DELIVERY, HUMAN TOUCH.</span>
+          <h3>{t('A city of connections.')}</h3>
+          <p>{t('A little care goes a long way. Thanks for sending with us.')}</p>
+          <span>{t('LOCAL DELIVERY, HUMAN TOUCH.')}</span>
         </div>
         <div className="sidebar-bottom">
           <span className="avatar">{user.displayName[0]}</span>
           <div>
             <strong>{user.displayName}</strong>
-            <small>{user.isOperator ? 'Demo operator' : 'Personal account'}</small>
+            <small>{t(user.isOperator ? 'Demo operator' : 'Personal account')}</small>
           </div>
           <button
             className="icon-button"
-            aria-label="Sign out"
+            aria-label={t('Sign out')}
             onClick={signOut}
             disabled={loggingOut}
           >
@@ -163,31 +165,34 @@ function Workspace({ user, onLogout }) {
       <div className="workspace">
         <header className="topbar">
           <div className="breadcrumb">
-            Workspace <span>/</span>{' '}
+            {t('Workspace')} <span>/</span>{' '}
             <strong>
-              {detailMatch
-                ? 'Parcel details'
-                : route === '/new'
-                  ? 'Create shipment'
-                  : isOperations
-                    ? 'Operations'
-                    : 'Overview'}
+              {t(
+                detailMatch
+                  ? 'Parcel details'
+                  : route === '/new'
+                    ? 'Create shipment'
+                    : isOperations
+                      ? 'Operations'
+                      : 'Overview',
+              )}
             </strong>
           </div>
           <div className="topbar-right">
             <span className="service-tag">
-              <i /> Hong Kong local
+              <i /> {t('Hong Kong local')}
             </span>
-            <span className="prototype-tag">DEMO</span>
+            <LanguageSelector />
+            <span className="prototype-tag">{t('DEMO')}</span>
             <span className="topbar-avatar">{user.displayName[0]}</span>
           </div>
         </header>
         <main id="main-content" tabIndex={-1}>
           {error && (
             <div className="error-banner" role="alert">
-              {error}
+              {t(error)}
               <button className="text-button" onClick={refresh}>
-                Try again
+                {t('Try again')}
               </button>
             </div>
           )}
@@ -214,21 +219,25 @@ function Workspace({ user, onLogout }) {
                 <div>
                   <span className="section-kicker">
                     {isOperations
-                      ? 'THE PARCEL DESK'
-                      : `HELLO, ${user.displayName.split(' ')[0].toUpperCase()}`}
+                      ? t('THE PARCEL DESK')
+                      : t('Hello, {name}', { name: user.displayName.split(' ')[0] })}
                   </span>
-                  <h1>{isOperations ? 'Keep the city moving.' : 'Your parcels, in good hands.'}</h1>
+                  <h1>
+                    {t(isOperations ? 'Keep the city moving.' : 'Your parcels, in good hands.')}
+                  </h1>
                   <p>
-                    {isOperations
-                      ? 'Assign, collect and hand over. One clear step at a time.'
-                      : 'A little overview of everything coming and going.'}
+                    {t(
+                      isOperations
+                        ? 'Assign, collect and hand over. One clear step at a time.'
+                        : 'A little overview of everything coming and going.',
+                    )}
                   </p>
                 </div>
                 <button className="button primary" onClick={() => navigate('/new')}>
-                  <Plus size={18} /> Create shipment
+                  <Plus size={18} /> {t('Create shipment')}
                 </button>
               </div>
-              <section className="stats-grid" aria-label="Parcel summary">
+              <section className="stats-grid" aria-label={t('Parcel summary')}>
                 {[
                   [Package, total, 'All parcels', 'Your delivery stories', 'neutral'],
                   [Truck, travelling, 'On the move', 'A little closer to arrival', 'orange'],
@@ -237,13 +246,13 @@ function Workspace({ user, onLogout }) {
                 ].map(([Icon, value, title, subtitle, color]) => (
                   <div className="stat-card" key={title}>
                     <div className="stat-top">
-                      <span>{title}</span>
+                      <span>{t(title)}</span>
                       <span className={`stat-icon stat-${color}`}>
                         <Icon size={17} />
                       </span>
                     </div>
                     <strong>{String(value).padStart(2, '0')}</strong>
-                    <small>{subtitle}</small>
+                    <small>{t(subtitle)}</small>
                   </div>
                 ))}
               </section>
@@ -251,20 +260,20 @@ function Workspace({ user, onLogout }) {
                 <section className="overview-grid">
                   <div className="delivery-story">
                     <span className="story-kicker">
-                      <span className="live-dot" /> MADE FOR YOUR EVERYDAY
+                      <span className="live-dot" /> {t('MADE FOR YOUR EVERYDAY')}
                     </span>
                     <h2>
-                      Big city.
+                      {t('Big city.')}
                       <br />
-                      <span>Little distances.</span>
+                      <span>{t('Little distances.')}</span>
                     </h2>
                     <p>
-                      From your doorstep to their happy place.
+                      {t('From your doorstep to their happy place.')}
                       <br />
-                      Local parcels, thoughtfully delivered.
+                      {t('Local parcels, thoughtfully delivered.')}
                     </p>
                     <button className="story-link" onClick={() => navigate('/new')}>
-                      Send a little something <ArrowUpRight size={17} />
+                      {t('Send a little something')} <ArrowUpRight size={17} />
                     </button>
                     <div className="parcel-illustration" aria-hidden="true">
                       <div className="illustration-orbit orbit-one" />
@@ -285,25 +294,25 @@ function Workspace({ user, onLogout }) {
                       <div className="box-bottom-shadow" />
                     </div>
                     <span className="story-bottom">
-                      HONG KONG <span>22.3193° N · 114.1694° E</span>
+                      {t('HONG KONG')} <span>22.3193° N · 114.1694° E</span>
                     </span>
                   </div>
                   <section className="panel network-panel">
                     <div className="panel-heading">
-                      <h2>Your local connections</h2>
-                      <span className="subtle-tag">ROUTE PREVIEW</span>
+                      <h2>{t('Your local connections')}</h2>
+                      <span className="subtle-tag">{t('ROUTE PREVIEW')}</span>
                     </div>
                     <RouteMap shipment={featured} compact />
                     <div className="network-footer">
                       <span>
-                        <span className="live-dot" /> A small city. A connected network.
+                        <span className="live-dot" /> {t('A small city. A connected network.')}
                       </span>
                       {featured && (
                         <button
                           className="text-button"
                           onClick={() => navigate(`/parcels/${featured.id}`)}
                         >
-                          View parcel <ArrowRight size={14} />
+                          {t('View parcel')} <ArrowRight size={14} />
                         </button>
                       )}
                     </div>
@@ -314,21 +323,27 @@ function Workspace({ user, onLogout }) {
                 <div className="shipments-heading">
                   <div>
                     <h2>
-                      {isOperations ? 'Delivery queue' : 'Your parcels'}{' '}
+                      {t(isOperations ? 'Delivery queue' : 'Your parcels')}{' '}
                       <span className="count-badge">{total}</span>
                     </h2>
                     <p>
-                      {isOperations
-                        ? 'Select a parcel to record its next step.'
-                        : 'Every parcel has a journey. Here is yours.'}
+                      {t(
+                        isOperations
+                          ? 'Select a parcel to record its next step.'
+                          : 'Every parcel has a journey. Here is yours.',
+                      )}
                     </p>
                   </div>
-                  <button className="icon-button" aria-label="Refresh parcels" onClick={refresh}>
+                  <button
+                    className="icon-button"
+                    aria-label={t('Refresh parcels')}
+                    onClick={refresh}
+                  >
                     <RefreshCw size={16} />
                   </button>
                 </div>
                 <div className="table-toolbar">
-                  <div className="tabs" role="group" aria-label="Parcel view">
+                  <div className="tabs" role="group" aria-label={t('Parcel view')}>
                     {(isOperations
                       ? [['all', 'All deliveries', Package]]
                       : [
@@ -344,15 +359,15 @@ function Workspace({ user, onLogout }) {
                         onClick={() => setTab(value)}
                       >
                         <Icon size={14} />
-                        {label}
+                        {t(label)}
                       </button>
                     ))}
                   </div>
                   <label className="search-field">
                     <Search size={16} />
                     <input
-                      aria-label="Search parcels"
-                      placeholder="Search your parcels…"
+                      aria-label={t('Search parcels')}
+                      placeholder={t('Search your parcels…')}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
@@ -365,11 +380,15 @@ function Workspace({ user, onLogout }) {
                 />
                 <div className="table-footer">
                   <span>
-                    {visible.length} {visible.length === 1 ? 'parcel' : 'parcels'} · updated when
-                    you refresh
+                    {t(
+                      visible.length === 1
+                        ? '{count} parcel · updated when you refresh'
+                        : '{count} parcels · updated when you refresh',
+                      { count: visible.length },
+                    )}
                   </span>
                   <span>
-                    <Clock3 size={12} /> Hong Kong time
+                    <Clock3 size={12} /> {t('Hong Kong time')}
                   </span>
                 </div>
               </section>
@@ -377,9 +396,9 @@ function Workspace({ user, onLogout }) {
           )}
           <footer className="workspace-footer">
             <span>
-              Thoughtfully delivered. <b>thomas express.</b>
+              {t('Thoughtfully delivered.')} <b>thomas express.</b>
             </span>
-            <span>PHASE 01 · SYNTHETIC DEMO DATA</span>
+            <span>{t('PHASE 01 · SYNTHETIC DEMO DATA')}</span>
           </footer>
         </main>
       </div>
@@ -388,6 +407,7 @@ function Workspace({ user, onLogout }) {
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -412,7 +432,7 @@ export default function App() {
     <>
       {error && (
         <div className="error-banner" role="alert">
-          {error}
+          {t(error)}
         </div>
       )}
       <Login

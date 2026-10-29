@@ -26,12 +26,3 @@ export const navigate = (path) => {
   window.location.hash = path;
   window.scrollTo({ top: 0 });
 };
-export const dateTime = (value) =>
-  new Intl.DateTimeFormat('en-HK', {
-    timeZone: 'Asia/Hong_Kong',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(value));
