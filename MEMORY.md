@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 implemented on feature/phase-one-app; local app is available while the DB/dev processes remain running. Human review, whole-team scope confirmation and second-member setup reproduction remain outstanding.
+Phase 1 implemented on feature/phase-one-app; 26 API/persistence/startup tests and 8 browser tests, build and formatting passed, including fresh-worktree npm ci reproduction at fd1c59b. Local app is available while the DB/dev processes remain running. Human review, whole-team scope confirmation and second-member setup reproduction remain outstanding.
 
 ## Root causes
 

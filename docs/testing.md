@@ -50,6 +50,10 @@ Re-run commands from README. Browser screenshots/traces are local artifacts unde
 
 ## Remaining checks
 
+### Fresh-worktree verification — 29 October 2026, 23:04 HKT
+
+The same Codex agent created a separate detached worktree at source commit `fd1c59b`, with no copied node_modules, runtime database, secrets or build output. Ran `npm ci` (180 packages installed, audit reported zero vulnerabilities), `npm run check` (26/26 tests and build passed), `npm run test:e2e` (8/8 passed) and `npm run format:check` (passed). `git status --short` remained empty. This checks reproducibility from committed source on the same machine; cached download binaries and npm cache may be reused.
+
 Independent human review, whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
 
 For future records, include timestamp, actor, source commit, environment, synthetic input, command/steps, observed results and evidence. Keep planned scenarios separate from execution records.
