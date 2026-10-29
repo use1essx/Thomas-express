@@ -1,19 +1,57 @@
-# Draft test plan / 測試計劃
+# Testing plan and execution evidence / 測試與執行紀錄
 
-**No application tests have been executed.** These are proposed cases pending final requirements and implementation. Expected results below are not actual results.
+**Local checks have been executed.** Expected scenarios and actual results are separated below. No CI pass, human review or second-member reproduction is claimed.
+
+## Current acceptance scenarios
 
 | ID | Scenario | Expected result | Actual result / status |
 | --- | --- | --- | --- |
-| T01 | Customer creates a valid shipment | One persisted shipment, unique tracking number, initial event | Not run |
-| T02 | Missing required shipment fields | Validation error; no incomplete shipment persisted | Not run |
-| T03 | Customer accesses another customer's shipment | Access denied; no private shipment details returned | Not run |
-| T04 | Staff confirms collection and assigns a courier | Valid assignment and status/event stored | Not run |
-| T05 | Unassigned courier attempts an update | Rejected; data unchanged | Not run |
-| T06 | Attempt to jump from Pending collection to Delivered | Rejected; data unchanged | Not run |
-| T07 | Assigned courier follows the complete valid flow | Delivered status and chronological event history | Not run |
-| T08 | Restart the application and query the shipment | Previously committed records remain available | Not run |
+| T01 | Customer creates doorstep/pickup shipment | One persisted shipment, unique tracking number, initial event | Passed in API/browser checks |
+| T02 | Missing/invalid fields, unknown Receiver or pickup point | Validation error; no incomplete shipment persisted | Passed in API checks |
+| T03 | Unrelated Customer reads a shipment or its code via API | No private details returned; 404 | Passed in API checks |
+| T04 | Operator assigns courier before collection | Assignment, status and actor/time events stored | Passed in API/browser checks |
+| T05 | Customer calls operational APIs directly | 403; data unchanged | Passed; separate Courier accounts/assignment permissions are deferred |
+| T06 | Skip, reverse, wrong-branch or concurrent transition | Invalid update rejected; one accepted event at most | Passed in API checks |
+| T07 | Complete both handover flows | Correct final status, completion time and actor | Passed in API/browser checks |
+| T08 | Restart API and actual MongoDB process | Orders, code decryptability and sessions persist | Passed in API/persistence checks |
 | T09 | Another member follows README from a clean checkout | Application starts and demo flow can be reproduced | Not run |
+| T10 | Wrong, expired, locked, reissued or already-used code | Reject invalid code; explicitly reissue only while ready | Passed in API checks |
+| T11 | Two concurrent handovers | Exactly one success and one completion event | Passed against real MongoDB |
+| T12 | Wrong login, session expiry, logout and cross-origin writes | No unauthorized session/use/write | Passed in API/browser checks |
+| T13 | Desktop/mobile search, empty state and route map | Usable layout without horizontal overflow; map labelled illustrative | Passed at 1440×1000 and 390×844; screenshots inspected |
 
-For every execution record: date/time, tester, commit, environment, synthetic input, steps, expected result, actual result, pass/fail and evidence. Record failures before fixes and rerun affected tests.
+## Execution record — 29 October 2026, 22:55–23:00 HKT
 
-Choose meaningful automated checks after the stack is selected. No CI workflow is supplied in this bootstrap; GitHub Actions is disabled initially.
+- **Actor:** Codex acting on the user's “run the full plan” instruction; not a named team member's personal logbook.
+- **Source:** working changes on `feature/phase-one-app`, based on repository bootstrap commit `8bbba7d`; no application commit existed at this test run. The subsequent implementation commit contains these test sources.
+- **Environment:** Windows, Node 24.21.0, npm 11.7.0, React 19.3.1, Express 5.3.0, MongoDB 8.2.6, official MongoDB driver 7.7.0, mongodb-memory-server 11.3.0, Vite 8.3.5, Playwright 1.64.1 / downloaded Chromium.
+- **Input:** synthetic Alice/Bob/Charlie/operator accounts, mock Hong Kong districts/points and parcel descriptions. Tests create their own real MongoDB processes, apart from the separately seeded development demo.
+
+| Command / action | Observed result |
+| --- | --- |
+| `npm test` (via `npm run check`) | 26/26 passed: 23 API cases, 1 actual MongoDB restart/persistence case and 2 actual server-entry startup cases |
+| `npm run build` | Passed; Vite produced dist assets |
+| `npm run test:e2e` | 8/8 passed in headless Chromium, including both handover modes and mobile pickup creation |
+| Screenshot inspection | Desktop/mobile dashboards, login and mobile detail visually inspected |
+| `npm run db`, `npm run seed`, `npm run dev` | Real persistent local MongoDB, seed, Vite and Express started successfully on loopback |
+| Local Vite-proxy smoke | Web page, real API health, login, seeded order query and logout passed against the running development app |
+| `npm run format:check`, `git diff --check` | Passed after formatting |
+
+Re-run commands from README. Browser screenshots/traces are local artifacts under `test-results/`, excluded from Git; they are generated again when tests run. Seed idempotency, unique tracking index and DB restart recovery are checked in `tests/persistence.test.js`.
+
+## Failures found and corrected
+
+1. Test-first API baseline: 19 failures against the empty Express app (404 instead of the required endpoints). Implemented the routes and reran to 19/19 passing.
+2. Cookie v2 export names differed from older examples. Inspected installed declarations, used parseCookie/stringifySetCookie and reran successfully.
+3. Test-first browser baseline timed out waiting for the absent login form. Implemented React UI; initial six browser scenarios then passed.
+4. Empty data-URL CSS import caused Vite/PostCSS ENOENT. Removed the unnecessary import; builds and browser tests passed.
+5. Actual database restart initially lost recent records on Windows because standalone mongod was force-stopped before journal flushing. Required `j: true` acknowledgment in the application MongoClient; persistence test then passed and the expanded 26-case suite passed.
+6. Startup cleanup was reviewed to close an already-connected MongoClient when configuration validation fails. Added actual-process tests for startup and invalid-secret exit; both passed.
+
+## Remaining checks
+
+Independent human review, whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
+
+For future records, include timestamp, actor, source commit, environment, synthetic input, command/steps, observed results and evidence. Keep planned scenarios separate from execution records.
+
+No real customer details, production credentials or local database files belong in these records.
