@@ -50,3 +50,8 @@ temp/
 *.mkv
 *.zip
 *.7z
+
+# Local MongoDB files, generated session secret and browser-test artifacts
+.data/
+playwright-report/
+test-results/

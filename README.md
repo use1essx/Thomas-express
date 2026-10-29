@@ -2,7 +2,7 @@
 
 **COMP3500SEF Final Project — Group 34 · L02 / T02**
 
-A proposed local parcel delivery and tracking system, inspired by SF Express workflows. This is an independent educational prototype, not an official SF Express product or integration.
+A local parcel delivery and tracking prototype, inspired by SF Express workflows. This is an independent educational project, not an official SF Express product or integration.
 
 參考順豐業務流程嘅本地包裹配送管理系統；使用模擬資料。
 
@@ -10,15 +10,77 @@ A proposed local parcel delivery and tracking system, inspired by SF Express wor
 
 - Selected course topic: **Logistics Management System** (confirmed by the team representative in chat; original registration evidence still needs checking).
 - Business direction: SF Express-inspired parcel management, confirmed on 29 October 2026.
-- Scope below is a **draft recommendation pending team agreement**.
-- Repository setup and planning documents are available. Application implementation and testing have **not started**. No runnable application is supplied yet.
-- Technology stack, named owners and integration leads: **TBC**.
+- The user authorized implementation of [Plan.md](Plan.md) on 29 October 2026. Whole-team scope approval, named owners and integration leads remain unverified.
+- Phase 1 implementation is available: React web app, Express API and local MongoDB. See [test evidence](docs/testing.md) for executed checks and remaining review work.
+- Supports doorstep delivery and pickup points, sender/receiver views, simulated routes and one-time receipt codes.
+- Basic login and a seeded operator account are implemented; a full Staff/Courier role hierarchy is deferred.
 
-## Proposed minimum workflow / 建議最小流程
+## Phase 1 workflow / 第一階段流程
 
-Customer creates a shipment → system generates a unique tracking number → Staff confirms collection and assigns a Courier → Courier updates delivery status → Customer views the status history.
+Customer creates a shipment → unique tracking number → Operator assigns a demo courier → confirms collection → records delivery progress → verifies the Receiver's code → completes delivery or pickup.
 
-Proposed roles: Customer, Staff, Courier. Initial scope: local Hong Kong deliveries, one pickup and one destination, doorstep delivery, synthetic data. See [scope](docs/scope.md).
+Customers see their sent and received parcels. Only the associated Receiver can reveal a receipt code. The operator records progress using the Parcel desk. Synthetic Hong Kong data only; the SVG route is illustrative, not live GPS or road navigation. See [scope](docs/scope.md) and [implementation decisions](docs/implementation.md).
+
+## Install, run and test / 本地啟動
+
+Prerequisite: **Node.js 24.x** with npm. Verified locally with Node 24.21.0 / npm 11.7.0 on Windows. No Docker engine or cloud account is required for the default setup.
+
+From the repository root:
+
+```sh
+npm ci
+npx playwright install chromium
+```
+
+Keep **terminal 1** running:
+
+```sh
+npm run db
+```
+
+This downloads and runs a real local MongoDB binary through `mongodb-memory-server`. Development records use WiredTiger in `.data/mongodb`; they are retained when the process stops. The first install/start requires internet access for dependency and binary downloads. No cloud database is used.
+
+In **terminal 2**:
+
+```sh
+npm run seed
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. The API listens on 127.0.0.1:3001. Keep using the same hostname so the session cookie remains on the same host.
+
+Synthetic demo accounts: `alice`, `bob`, `charlie`, `operator`. All use the **demo-only** password `ParcelDemo!24`. `operator` can use Operations; customer accounts can send and receive. The seed command adds missing demo records and preserves existing records.
+
+Configuration is optional. Defaults work without `.env`; Node prints an informational message when it is absent. To customize, copy `.env.example` to `.env` and edit it locally. A random encryption secret is generated in `.data/session-secret` unless `SESSION_SECRET` is set. Keep that secret stable to reveal existing receipt codes after restarting.
+
+For the built app, keep MongoDB running and use:
+
+```sh
+npm run build
+npm start
+```
+
+Open **http://127.0.0.1:3001/**. Stop an existing `npm run dev` API first because both use port 3001. All servers bind to loopback for this local prototype.
+
+Run checks:
+
+```sh
+npm test
+npm run test:e2e
+npm run build
+npm run format:check
+```
+
+API tests and browser tests start isolated MongoDB processes; they do not reset the development database. Browser tests build and serve the app on port 3101. The persistence test actually stops and restarts MongoDB. `npm run check` runs API/persistence tests and the production build. Actions remains disabled; these are local checks, not CI.
+
+### Try the complete journey / 示範
+
+1. Sign in as `alice`; create a shipment for the `bob` Receiver account. Choose Door to door or Pickup point.
+2. Sign out; sign in as `operator`. Open Operations, select the parcel, assign a demo courier and advance its status.
+3. When Out for delivery or Ready for pickup, sign in as `bob`, open Received and reveal the code.
+4. Sign in as `operator` and enter that code in Parcel desk to complete handover. The code is single use.
+
+Codes last 24 hours and lock after five wrong attempts; the operator can explicitly reissue while the parcel is ready. A seeded demo may need a code reissue if it is used more than 24 hours after seeding.
 
 ## Team workflow / 合作方式
 
@@ -38,14 +100,12 @@ Once a branch is ready, commit selected files and push it, then open a pull requ
 - [Scope and draft acceptance criteria](docs/scope.md)
 - [Team responsibilities — TBC](docs/team.md)
 - [Progress Review preparation and dates](docs/review-plan.md)
-- [Testing plan — not executed](docs/testing.md)
+- [Testing scenarios and local execution evidence](docs/testing.md)
+- [Phase 1 plan](Plan.md)
+- [Architecture, data rules and API](docs/implementation.md)
 - [Repository setup and limitations](docs/repository-setup.md)
 - [Contribution rules](CONTRIBUTING.md)
 
-## Install, run and test
-
-**Not available yet.** The stack has not been selected and the application has not been implemented. Replace this section with verified environment versions, installation, configuration, seed-data, run and test commands when real code exists. Have a second member reproduce them on a clean checkout.
-
 ## Cost approach
 
-Develop and run locally. Ordinary Git clone/pull/push does not incur a per-update fee. No Codespaces, paid service, cloud deployment or automated workflow is configured by this repository bootstrap. Each member is responsible for any cloud development resources they create unless a separate billing arrangement is explicitly enabled.
+Develop and run locally. No paid service, external routing API, real SMS/payment, cloud deployment or automated workflow is introduced. No native mobile installer is included. Each member is responsible for any cloud development resources they create unless a separate billing arrangement is explicitly enabled.
