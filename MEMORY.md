@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 implemented on feature/phase-one-app; 26 API/persistence/startup tests and 8 browser tests, build and formatting passed, including fresh-worktree npm ci reproduction at fd1c59b. Local app is available while the DB/dev processes remain running. Human review, whole-team scope confirmation and second-member setup reproduction remain outstanding.
+Phase 1 implemented; selectable English/zh-HK added on feature/zh-hk-language, based on feature/phase-one-app. Current checks: 33 unit/API/persistence/startup tests and 11 browser tests, build and formatting passed. The earlier Phase 1 clean-worktree reproduction is recorded at fd1c59b. Human review, whole-team scope confirmation and second-member setup reproduction remain outstanding.
 
 ## Root causes
 
@@ -19,6 +19,7 @@ Phase 1 implemented on feature/phase-one-app; 26 API/persistence/startup tests a
 - Embedded audit events; courier assignment before collection; two distinct delivery branches.
 - SVG district-level schematic, no external maps/cloud API. Synthetic data only.
 - Never spawn subagents for this repository without explicit user delegation.
+- Customer and operator are two uses within one React app, not separate apps. Language choice is browser-local, default en-HK, optional zh-HK; it preserves the current session/form and leaves data/API machine values unchanged. No translation service or added dependency.
 
 ## Next steps
 

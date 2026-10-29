@@ -19,6 +19,8 @@ There are no map tiles, external fonts, cloud databases or delivery-service inte
 
 ## Identity and boundaries
 
+Customer and demo operator share one React application and Backend. The operator's Operations navigation is conditional on its account; the API independently enforces the operator boundary. This is not two separately deployed applications.
+
 - Seeded users are `alice`, `bob`, `charlie`, and `operator`. Their documented password is synthetic demo data, never a production credential. Passwords are stored as salted scrypt hashes.
 - Login issues a random 256-bit opaque token in an HttpOnly, SameSite=Strict cookie. MongoDB stores only its SHA-256 hash and expiry. Sessions last eight hours; API validation rejects expired sessions even before the TTL index removes them.
 - Logout deletes the server-side session. New login replaces the current browser session. Changing application process preserves sessions because MongoDB stores them.
@@ -27,6 +29,12 @@ There are no map tiles, external fonts, cloud databases or delivery-service inte
 - One fixed `isOperator` flag protects all operational API actions. This is a minimal demo boundary, not a full Staff/Courier permission model. Operators cannot reveal receipt codes simply because they are operators.
 
 Local cookies use HTTP because the application binds to loopback. `SECURE_COOKIE=true` is available for a separately configured HTTPS environment; hosting is outside Phase 1.
+
+## Interface languages
+
+English (`en-HK`) is the default; the login and workspace language selectors also offer Traditional Chinese for Hong Kong (`zh-HK`). A shared React context updates interface copy, status labels, errors, fixed district/pickup-point names, document title and document language without remounting the form or logging out. The choice persists under the localStorage key `thomas-express.locale`; invalid or blocked storage falls back safely to English, while an in-memory choice still works when storage is unavailable.
+
+Date formatting uses the selected locale and the Asia/Hong_Kong time zone. Customer names, street addresses, descriptions, tracking numbers, machine statuses and API payloads are not translated. Backend message contracts stay unchanged; the UI translates known messages and field-validation templates. All translations are local; no translation API or new dependency is added.
 
 ## Data and transitions
 

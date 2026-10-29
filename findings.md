@@ -10,3 +10,4 @@
 - Self-contained SVG Hong Kong schematic with synthetic named addresses and coordinates. Clear mock-route labels; no external map tiles, fonts or routing APIs.
 - Verify with Node test runner + Supertest against real MongoDB; Playwright browser scenarios and screenshots.
 - Current registry and official Express session, MongoDB compound-operation and Vite docs consulted. MongoDB findOneAndUpdate returns a document (or null) by default.
+- Language follow-up: one shared React locale context, English default and zh-HK option, browser-local persistence with safe storage fallback. UI/error translations and fixed place names stay local; business data and API contracts are unchanged. Customer/operator remain two uses within one app.

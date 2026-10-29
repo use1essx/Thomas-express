@@ -1,5 +1,6 @@
 import { ArrowUpRight, LoaderCircle, Package, MapPin, ChevronRight } from 'lucide-react';
 import { statuses, isComplete } from '../shared/catalog.js';
+import { useLanguage } from './Language.jsx';
 
 export function Brand() {
   return (
@@ -18,6 +19,7 @@ export function Brand() {
 }
 
 export function Status({ status, detail = false }) {
+  const { t } = useLanguage();
   const tone = isComplete(status)
     ? 'green'
     : status === 'pending_collection'
@@ -28,24 +30,26 @@ export function Status({ status, detail = false }) {
   return (
     <span className={`status status-${tone}`} data-testid={detail ? 'detail-status' : undefined}>
       <i aria-hidden="true" />
-      {statuses[status]}
+      {t(statuses[status])}
     </span>
   );
 }
 
 export function Busy({ text = 'Loading your parcels…' }) {
+  const { t } = useLanguage();
   return (
     <div className="loading" role="status">
       <LoaderCircle className="spin" size={24} />
-      <span>{text}</span>
+      <span>{t(text)}</span>
     </div>
   );
 }
 
 export function Field({ label, name, error, children, ...props }) {
+  const { t } = useLanguage();
   return (
     <div className="field">
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name}>{t(label)}</label>
       {children ?? (
         <input
           id={name}
@@ -53,11 +57,12 @@ export function Field({ label, name, error, children, ...props }) {
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${name}-error` : undefined}
           {...props}
+          placeholder={props.placeholder ? t(props.placeholder) : undefined}
         />
       )}
       {error && (
         <span className="field-error" id={`${name}-error`}>
-          {error}
+          {t(error)}
         </span>
       )}
     </div>
@@ -65,23 +70,24 @@ export function Field({ label, name, error, children, ...props }) {
 }
 
 export function ParcelTable({ shipments, onOpen, operations = false }) {
+  const { t, placeName } = useLanguage();
   if (!shipments.length)
     return (
       <div className="empty-state">
         <span className="empty-icon">
           <Package size={28} />
         </span>
-        <h3>No parcels here yet.</h3>
-        <p>Your next delivery story starts here.</p>
+        <h3>{t('No parcels here yet.')}</h3>
+        <p>{t('Your next delivery story starts here.')}</p>
       </div>
     );
   return (
     <div className="parcel-list">
       <div className="parcel-table-head">
-        <span>PARCEL / TRACKING</span>
-        <span>ROUTE</span>
-        <span>STATUS</span>
-        <span>{operations ? 'COURIER' : 'DELIVERY'}</span>
+        <span>{t('PARCEL / TRACKING')}</span>
+        <span>{t('ROUTE')}</span>
+        <span>{t('STATUS')}</span>
+        <span>{t(operations ? 'COURIER' : 'DELIVERY')}</span>
         <span />
       </div>
       {shipments.map((s) => (
@@ -89,7 +95,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
           className="parcel-row"
           key={s.id}
           onClick={() => onOpen(s.id)}
-          aria-label={`View parcel ${s.trackingNumber}`}
+          aria-label={t('View parcel {tracking}', { tracking: s.trackingNumber })}
         >
           <span className="parcel-identity">
             <span className="parcel-icon">
@@ -102,8 +108,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
           </span>
           <span className="parcel-route">
             <span>
-              {s.origin.name.split(' ').slice(0, -1).join(' ')} <ChevronRight size={12} />{' '}
-              {s.destination.name.split(' ').slice(0, -1).join(' ')}
+              {placeName(s.origin)} <ChevronRight size={12} /> {placeName(s.destination)}
             </span>
             <small>
               <MapPin size={11} />
@@ -115,11 +120,13 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
           </span>
           <span className="parcel-method">
             {operations
-              ? (s.courier ?? 'Unassigned')
+              ? (s.courier ?? t('Unassigned'))
               : s.mode === 'pickup'
-                ? 'Pickup point'
-                : 'Door to door'}
-            <small>{s.weight} kg</small>
+                ? t('Pickup point')
+                : t('Door to door')}
+            <small>
+              {s.weight} {t('kg')}
+            </small>
           </span>
           <ArrowUpRight size={18} className="row-arrow" />
         </button>

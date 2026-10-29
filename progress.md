@@ -14,3 +14,10 @@
 - README, scope, Plan.md, API/architecture notes and testing evidence synchronized. Independent review and team confirmation explicitly remain outstanding.
 - At 23:04 HKT, fresh detached worktree at fd1c59b passed npm ci, all 26 API/persistence/startup tests, all 8 browser tests, build and formatting. Working tree remained clean. Same-agent reproduction does not satisfy second-member verification.
 - Pushed feature/phase-one-app and created draft PR https://github.com/use1essx/Thomas-express/pull/7 for human review. No merge to main; no Actions workflow or external deployment.
+
+## Language follow-up
+
+- User requested a selectable zh-HK interface and asked whether Customer/Staff are separate apps. Confirmed current design is one React app with account-dependent operational navigation and server-enforced operator actions.
+- Created feature/zh-hk-language from the Phase 1 feature branch; preserve PR #7 and main. English remains the default; locale is stored per browser. User data and machine status/API values remain unchanged.
+- Test-first: 7 localization helper tests failed as expected against placeholders, then passed. Browser baseline failed waiting for an absent language selector; after integration it passed.
+- At 23:31 HKT, npm run check passed all 33 unit/API/persistence/startup tests and production build, all 11 browser cases passed, and formatting passed. Inspected zh-HK mobile detail and operator screenshots. No dependency or database schema changes.

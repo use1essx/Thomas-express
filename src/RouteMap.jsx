@@ -1,5 +1,6 @@
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { flows, locations } from '../shared/catalog.js';
+import { useLanguage } from './Language.jsx';
 
 const project = ({ lat, lng }) => [
   60 + ((lng - 114.07) / 0.18) * 590,
@@ -7,6 +8,7 @@ const project = ({ lat, lng }) => [
 ];
 
 export default function RouteMap({ shipment, compact = false }) {
+  const { t: label, placeName } = useLanguage();
   const origin = shipment?.origin ?? locations[0];
   const destination = shipment?.destination ?? locations[1];
   const [x1, y1] = project(origin),
@@ -22,13 +24,16 @@ export default function RouteMap({ shipment, compact = false }) {
   return (
     <div className={`route-map ${compact ? 'compact-map' : ''}`}>
       <div className="map-label">
-        <span className="live-dot" /> HONG KONG <span className="map-label-divider">/</span> LOCAL
-        NETWORK
+        <span className="live-dot" /> {label('HONG KONG')}{' '}
+        <span className="map-label-divider">/</span> {label('LOCAL NETWORK')}
       </div>
       <svg
         viewBox="0 0 720 380"
         role="img"
-        aria-label={`Schematic route from ${origin.name} to ${destination.name}`}
+        aria-label={label('Schematic route from {origin} to {destination}', {
+          origin: placeName(origin),
+          destination: placeName(destination),
+        })}
       >
         <defs>
           <pattern id="map-grid" width="34" height="34" patternUnits="userSpaceOnUse">
@@ -62,7 +67,7 @@ export default function RouteMap({ shipment, compact = false }) {
         />
         <rect width="720" height="380" fill="url(#map-grid)" opacity="0.7" />
         <text x="340" y="284" textAnchor="middle" fill="#7c9990" fontSize="11" letterSpacing="4">
-          VICTORIA HARBOUR
+          {label('VICTORIA HARBOUR')}
         </text>
         {locations.map((l) => {
           const [x, y] = project(l);
@@ -70,7 +75,7 @@ export default function RouteMap({ shipment, compact = false }) {
             <g key={l.id}>
               <circle cx={x} cy={y} r="3" fill="#a3afa3" />
               <text x={x} y={y + 21} textAnchor="middle" fill="#718075" fontSize="11">
-                {l.name.split(' ').slice(0, -1).join(' ').toUpperCase()}
+                {placeName(l).toUpperCase()}
               </text>
             </g>
           );
@@ -97,18 +102,17 @@ export default function RouteMap({ shipment, compact = false }) {
         <g transform="translate(675, 42)">
           <path d="M0 13V-4m-4 5 4-5 4 5" stroke="#68796c" fill="none" strokeWidth="1.5" />
           <text y="-11" textAnchor="middle" fill="#68796c" fontSize="9">
-            N
+            {label('N')}
           </text>
         </g>
       </svg>
       <div className="map-route-tag">
         <MapPin size={15} />
         <span>
-          {origin.name.split(' ').slice(0, -1).join(' ')} <ArrowUpRight size={13} />{' '}
-          {destination.name.split(' ').slice(0, -1).join(' ')}
+          {placeName(origin)} <ArrowUpRight size={13} /> {placeName(destination)}
         </span>
       </div>
-      <span className="map-disclaimer">Illustrative route · not live GPS</span>
+      <span className="map-disclaimer">{label('Illustrative route · not live GPS')}</span>
     </div>
   );
 }
