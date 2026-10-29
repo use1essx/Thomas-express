@@ -1,0 +1,33 @@
+name: Bug report / 問題回報
+description: Record a reproducible failure using synthetic data.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 重現步驟
+      description: Include the environment and affected commit or branch.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / 預期結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / 實際結果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / 證據
+      description: Remove secrets and personal information from screenshots and logs.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and possible fix / 影響及建議

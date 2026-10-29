@@ -1,0 +1,34 @@
+name: Project task / 工作項目
+description: Plan a real task with an owner and acceptance criteria.
+title: "[Task] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal / 目標
+      description: What problem or deliverable does this task address?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria / 驗收準則
+      description: List observable conditions for completion.
+      placeholder: "- [ ] A specific, verifiable result"
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner / 負責人
+      placeholder: "TBC until a member accepts the task"
+  - type: input
+    id: target
+    attributes:
+      label: Target date / 建議完成日期
+      description: Use Hong Kong time; distinguish team targets from official deadlines.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Status and evidence / 狀態及證據
+      placeholder: "Planned. No implementation or testing completed yet."

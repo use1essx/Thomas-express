@@ -11,7 +11,7 @@ A proposed local parcel delivery and tracking system, inspired by SF Express wor
 - Selected course topic: **Logistics Management System** (confirmed by the team representative in chat; original registration evidence still needs checking).
 - Business direction: SF Express-inspired parcel management, confirmed on 29 October 2026.
 - Scope below is a **draft recommendation pending team agreement**.
-- Repository setup and planning documents are being prepared. Application implementation and testing have **not started**. No runnable application is supplied yet.
+- Repository setup and planning documents are available. Application implementation and testing have **not started**. No runnable application is supplied yet.
 - Technology stack, named owners and integration leads: **TBC**.
 
 ## Proposed minimum workflow / 建議最小流程
