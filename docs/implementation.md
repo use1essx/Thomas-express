@@ -1,6 +1,6 @@
 # Phase 1 implementation / 技術設計
 
-Updated 2026-10-29. Defaults selected while executing the user's Plan.md; whole-team approval is not implied.
+Technical design recorded 2026-10-29; record references maintained 2026-10-30. Defaults were selected while executing the user's Phase 1 request; whole-team approval is not implied. Current handoff is in [MEMORY.md](../MEMORY.md), and dated execution/report evidence is in [progress.md](../progress.md).
 
 ## Architecture
 

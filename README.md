@@ -10,7 +10,7 @@ A local parcel delivery and tracking prototype, inspired by SF Express workflows
 
 - Selected course topic: **Logistics Management System** (confirmed by the team representative in chat; original registration evidence still needs checking).
 - Business direction: SF Express-inspired parcel management, confirmed on 29 October 2026.
-- The user authorized implementation of [Plan.md](Plan.md) on 29 October 2026. Whole-team scope approval, named owners and integration leads remain unverified.
+- The user authorized the Phase 1 implementation on 29 October 2026. The current behavior is documented in [scope](docs/scope.md) and [implementation](docs/implementation.md); history and current handoff are in [progress.md](progress.md) and [MEMORY.md](MEMORY.md). Whole-team scope approval, named owners and integration leads remain unverified.
 - Phase 1 implementation is available: React web app, Express API and local MongoDB. See [test evidence](docs/testing.md) for executed checks and remaining review work.
 - Supports doorstep delivery and pickup points, sender/receiver views, simulated routes and one-time receipt codes.
 - Basic login and a seeded operator account are implemented; a full Staff/Courier role hierarchy is deferred.
@@ -100,7 +100,7 @@ git pull --ff-only
 git switch -c feature/your-task
 ```
 
-Once a branch is ready, commit selected files and push it, then open a pull request on GitHub. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow. Do not put passwords, API keys, real customer data or personal logbooks here.
+Every human and AI contributor must read `progress.md`/`MEMORY.md` before work and update both after every project change, including documentation and UI/UX planning. Keep work local until the user explicitly asks to push/publish. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the record and UI/UX skill requirements. Do not put passwords, API keys, real customer data or personal logbooks here.
 
 ## Documentation
 
@@ -108,7 +108,10 @@ Once a branch is ready, commit selected files and push it, then open a pull requ
 - [Team responsibilities — TBC](docs/team.md)
 - [Progress Review preparation and dates](docs/review-plan.md)
 - [Testing scenarios and local execution evidence](docs/testing.md)
-- [Phase 1 plan](Plan.md)
+- [Report evidence and execution history](progress.md)
+- [Current handoff and decisions](MEMORY.md)
+- [UI/UX improvement plan — not implemented](docs/ui-ux-improvement-plan.md)
+- [Product context](PRODUCT.md)
 - [Architecture, data rules and API](docs/implementation.md)
 - [Repository setup and limitations](docs/repository-setup.md)
 - [Contribution rules](CONTRIBUTING.md)
