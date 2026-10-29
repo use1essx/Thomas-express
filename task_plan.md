@@ -13,7 +13,7 @@ Team approval and independent PR review cannot be fabricated or substituted by t
 
 ## Follow-up: English / zh-HK language choice
 
-6. Complete (technical): shared locale setting and visible selectors on login/workspace; UI/status/error translations, localized dates and browser preference persistence preserve form data and sessions. Combined Customer/operator app and API boundaries unchanged. 33 unit/API checks and 11 browser cases, build and formatting passed. Separate task branch awaits PR/human review.
+6. Complete (technical): shared locale setting and visible selectors on login/workspace; UI/status/error translations, localized dates and browser preference persistence preserve form data and sessions. Combined Customer/operator app and API boundaries unchanged. 33 unit/API checks and 11 browser cases, build and formatting passed. Draft PR #8 (based on PR #7): https://github.com/use1essx/Thomas-express/pull/8. Human review remains pending.
 
 ## Errors
 

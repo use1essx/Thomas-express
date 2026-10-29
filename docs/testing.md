@@ -29,6 +29,7 @@
 - **Language scenarios:** login errors and document title/lang, preference after refresh/login/logout, switching back to English, mobile form-data preservation and pickup creation, unchanged account/data identifiers, localized statuses/Hong Kong dates, and operator receipt-code errors/reissue.
 - **Visual evidence:** inspected local `test-results/zh-hk-mobile-detail.png` and `test-results/zh-hk-operator.png`. Artifacts remain Git-ignored. The original eight English browser cases still pass.
 - Human review, whole-team confirmation and second-member setup reproduction remain pending; no CI execution is claimed.
+- Language implementation commit: `42a4ac7`; [Draft PR #8](https://github.com/use1essx/Thomas-express/pull/8) is based on the still-open Phase 1 PR #7.
 
 ## Execution record — 29 October 2026, 22:55–23:00 HKT
 

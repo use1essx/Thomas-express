@@ -23,4 +23,4 @@ Phase 1 implemented; selectable English/zh-HK added on feature/zh-hk-language, b
 
 ## Next steps
 
-Draft PR: https://github.com/use1essx/Thomas-express/pull/7. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another if the app is stopped. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`. Verify current Git/PR status before further work; do not merge main without review.
+Phase 1 draft PR: https://github.com/use1essx/Thomas-express/pull/7. Language follow-up: https://github.com/use1essx/Thomas-express/pull/8, based on PR #7's feature branch; implementation commit 42a4ac7. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another if the app is stopped. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`. Verify current Git/PR status before further work; do not merge main without review.

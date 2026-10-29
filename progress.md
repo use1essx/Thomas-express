@@ -21,3 +21,4 @@
 - Created feature/zh-hk-language from the Phase 1 feature branch; preserve PR #7 and main. English remains the default; locale is stored per browser. User data and machine status/API values remain unchanged.
 - Test-first: 7 localization helper tests failed as expected against placeholders, then passed. Browser baseline failed waiting for an absent language selector; after integration it passed.
 - At 23:31 HKT, npm run check passed all 33 unit/API/persistence/startup tests and production build, all 11 browser cases passed, and formatting passed. Inspected zh-HK mobile detail and operator screenshots. No dependency or database schema changes.
+- Committed language implementation as 42a4ac7 and opened draft PR https://github.com/use1essx/Thomas-express/pull/8 against feature/phase-one-app, the still-open PR #7. No merge to main.
