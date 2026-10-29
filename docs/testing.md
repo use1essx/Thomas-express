@@ -65,7 +65,14 @@ The same Codex agent created a separate detached worktree at source commit `fd1c
 
 ## Remaining checks
 
-Independent human review ([Draft PR #7](https://github.com/use1essx/Thomas-express/pull/7)), whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
+Independent human review, whole-team scope confirmation and second-member clean-setup reproduction remain outstanding. PRs #7/#8/#9 were merged on the user's explicit publication/main-integration instruction; that merge is not independent review. No GitHub Actions workflow was added; Actions remains disabled. A fresh checkout performed by the same agent is useful verification but cannot satisfy T09.
+
+## Published-main verification — 30 October 2026, 00:50 HKT
+
+- **Actor/source:** Codex, acting on the user's explicit request to publish the current work and integrate main. Merged source commit: `b8bd311fe84f4c6dc73d7100b23b3748a0dfd362`, after PRs [#7](https://github.com/use1essx/Thomas-express/pull/7), [#8](https://github.com/use1essx/Thomas-express/pull/8) and [#9](https://github.com/use1essx/Thomas-express/pull/9).
+- **Environment/input:** same Windows/Node 24 local environment and isolated synthetic MongoDB/Chromium fixtures documented above. Local development records were not reset or uploaded.
+- **Actual commands/results:** `npm run check` passed all 33 unit/API/persistence/startup checks and the production build; `npm run test:e2e` passed all 11 cases; `npm run format:check` passed. `git diff --check` passed before publication; 32 local Markdown links and absence of retired ledgers were checked using inline Python. No tracked .env, .data, node_modules or test-results artifacts were found.
+- **Limits:** no Actions/CI run, independent human review, second-member reproduction or new UI/UX implementation. Subsequent record-only commits do not change the tested application source.
 
 For future records, include timestamp, actor, source commit, environment, synthetic input, command/steps, observed results and evidence. Keep planned scenarios separate from execution records.
 
