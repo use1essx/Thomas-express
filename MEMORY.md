@@ -2,7 +2,7 @@
 
 ## Status
 
-User authorized publishing the current baseline and integrating it into main on 2026-10-30. Release preparation is on docs/project-records-cleanup; includes the Phase 1 app, English/zh-HK and consolidated documentation, with protected progress.md/MEMORY.md. Fresh pre-publication checks passed: 33 unit/API/persistence/startup tests, 11 browser cases, build and formatting. PR integration is next. UI improvements remain planned, not implemented. Independent human review, team confirmation and second-member reproduction remain outstanding.
+Phase 1, English/zh-HK and consolidated documentation are published on main through merged PRs #7/#8/#9, as explicitly authorized on 2026-10-30. Merged main b8bd311 passed fresh verification at 00:50 HKT: 33 unit/API/persistence/startup tests, 11 browser cases, production build and formatting. progress.md/MEMORY.md remain the protected canonical records; UI improvements remain planned, not implemented. Independent human review, team confirmation and second-member reproduction remain outstanding.
 
 ## Root causes
 
@@ -29,6 +29,6 @@ User authorized publishing the current baseline and integrating it into main on 
 
 ## Next steps
 
-Complete fresh checks, publish the cleanup branch and integrate Phase 1, language and cleanup PRs into main as authorized; verify the merged main and update both records with actual results. For later work, require a new push instruction and keep UI implementation separate from this publication.
+Team members can clone/pull main and follow README to start the baseline. Have a second member reproduce setup and the complete delivery journey, agree owners/reviewers and review the scoped UI/UX plan before implementation. For later changes, read both canonical records and require a new explicit push instruction; no UI implementation was authorized by this publication.
 
-Phase 1 draft PR: https://github.com/use1essx/Thomas-express/pull/7. Language follow-up: https://github.com/use1essx/Thomas-express/pull/8, based on PR #7's feature branch; implementation commit 42a4ac7. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another if the app is stopped. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`. Verify current Git/PR status before further work; do not merge main without review.
+Merged PRs: https://github.com/use1essx/Thomas-express/pull/7 (Phase 1), https://github.com/use1essx/Thomas-express/pull/8 (language), https://github.com/use1essx/Thomas-express/pull/9 (records/cleanup). This was user-directed integration; it does not constitute independent review. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`.
