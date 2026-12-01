@@ -1,139 +1,118 @@
 # Thomas Express
 
-**COMP3500SEF Final Project — Group 34 · L02 / T02**
+**COMP3500SEF Software Engineering Final Project · Group 34 · L02 / T02**
 
-A local parcel delivery and tracking prototype, inspired by SF Express workflows. This is an independent educational project, not an official SF Express product or integration.
+Thomas Express is a Hong Kong parcel delivery and tracking prototype. Customers can create shipments and track their parcels. Demo operators can assign couriers, update delivery progress and confirm handover using a one-time receipt code.
 
-參考順豐業務流程嘅本地包裹配送管理系統；使用模擬資料。
+Thomas Express 係一個用模擬資料運作嘅香港本地包裹配送管理系統，支援送貨上門、自提點、運單追蹤同一次性收件碼。
 
-## Current status / 實際進度
+## What the app does
 
-- Selected course topic: **Logistics Management System** (confirmed by the team representative in chat; original registration evidence still needs checking).
-- Business direction: SF Express-inspired parcel management, confirmed on 29 October 2026.
-- The user authorized the Phase 1 implementation on 29 October 2026. The current behavior is documented in [scope](docs/scope.md) and [implementation](docs/implementation.md); history and current handoff are in [progress.md](progress.md) and [MEMORY.md](MEMORY.md). Whole-team scope approval, named owners and integration leads remain unverified.
-- Phase 1 implementation is available: React web app, Express API and local MongoDB. See [test evidence](docs/testing.md) for executed checks and remaining review work.
-- Supports doorstep delivery and pickup points, sender/receiver views, simulated routes and one-time receipt codes.
-- Basic login and a seeded operator account are implemented; a full Staff/Courier role hierarchy is deferred.
-- English and 繁體中文（香港）are selectable on login and in the workspace; the browser remembers the choice.
+| Who | What they can do |
+| --- | --- |
+| **Sender** | Create a shipment for a registered demo customer, get a tracking number and follow the parcel's progress. |
+| **Receiver** | View incoming parcels, filter parcels awaiting pickup and reveal the receipt code when the parcel is ready. |
+| **Operator** | Assign a demo courier, record collection and delivery progress, verify the receiver's code and reissue an expired or locked code when the parcel is ready. |
 
-## Customer and staff / 用戶及營運介面
+- **Shipment drafts.** The form keeps entered details while the customer moves around the app or changes language. Retrying the same submission after a lost response recovers the original tracking number.
+- **Parcel overview.** Customers can search, filter and refresh their sent and received parcels. Returning from parcel details restores the list position and focuses the original row when available.
+- **Parcel details.** Customers can copy the tracking number, see the next step and view a timeline with timestamps and the person who recorded each event. An SVG map shows the approximate route between districts.
+- **Bilingual interface.** English and Traditional Chinese (Hong Kong) are available on desktop and mobile. The app displays times in Hong Kong time.
 
-This is **one React app with two uses**, sharing the same API and database. Customer accounts (`alice`, `bob`, `charlie`) create shipments and view their sent/received parcels. The demo staff account (`operator`) also has an Operations page to assign a courier, update delivery and confirm handover. Operational actions are checked by the Backend; changing the language or URL does not grant staff access. Separate customer/staff applications and a full staff-role hierarchy are not part of this phase.
+## How a delivery works
 
-Use the language selector on the login page or at the top right after login to choose **English** or **繁體中文（香港）**. English is the default. The choice is saved in localStorage for this browser/origin and survives refresh and logout; switching language preserves the current form, shipment data and session. Dates remain in Hong Kong time and use the selected language's format. Names, addresses, descriptions and tracking numbers retain their original values.
+The sender creates a shipment and selects a delivery method. The operator assigns a courier before confirming collection.
 
-## Phase 1 workflow / 第一階段流程
+| Delivery method | Shipment states |
+| --- | --- |
+| **Door to door** | Pending collection → Collected → Out for delivery → Delivered |
+| **Pickup point** | Pending collection → Collected → On the way to pickup point → Ready for pickup → Picked up |
 
-Customer creates a shipment → unique tracking number → Operator assigns a demo courier → confirms collection → records delivery progress → verifies the Receiver's code → completes delivery or pickup.
+Only the associated receiver can reveal the six-digit receipt code. The operator must verify it to complete handover. Each code can be used once, expires after 24 hours and locks after five incorrect attempts.
 
-Customers see their sent and received parcels. Only the associated Receiver can reveal a receipt code. The operator records progress using the Parcel desk. Synthetic Hong Kong data only; the SVG route is illustrative, not live GPS or road navigation. See [scope](docs/scope.md) and [implementation decisions](docs/implementation.md).
+## Run locally
 
-- **Create shipment** keeps an in-memory draft while you move between workspace screens or switch languages. If the connection drops after submission, retry the same draft to recover its original tracking number. The browser warns before a full page reload or close when there are unsaved edits.
-- **Overview** shows active sent and received counts, an **Awaiting my pickup** filter, and the time of the last successful list update. The tab remembers its filter and search text across reloads. Returning from a parcel, including repeated browser Back and Forward, restores the list position and focuses the original row when available.
-- **Parcel details** shows the next step and lets you copy the tracking number. An eligible receiver can reveal the receipt code before reaching the timeline and route.
+**Requirements** — Node.js 24.x, npm and internet access for the initial dependency and MongoDB binary downloads.
 
-## Install, run and test / 本地啟動
+Run these commands from the directory containing `package.json`. The default settings use local MongoDB. For an existing `.env`, confirm `MONGODB_URI` points to `mongodb://127.0.0.1:27017` and `MONGODB_DATABASE` is `thomas_express` before seeding local data.
 
-Prerequisite: **Node.js 24.x** with npm. Verified locally with Node 24.21.0 / npm 11.7.0 on Windows. No Docker engine or cloud account is required for the default setup.
-
-From the repository root:
+In the first terminal, install dependencies and start MongoDB:
 
 ```sh
 npm ci
-npx playwright install chromium
-```
-
-Keep **terminal 1** running:
-
-```sh
 npm run db
 ```
 
-This downloads and runs a real local MongoDB binary through `mongodb-memory-server`. Development records use WiredTiger in `.data/mongodb` and are retained when the process stops. The first install/start requires internet access for dependency and binary downloads.
-
-In **terminal 2**:
+Keep that terminal running. In a second terminal, add the synthetic demo records and start the app:
 
 ```sh
 npm run seed
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**. The API listens on 127.0.0.1:3001. Keep using the same hostname so the session cookie remains on the same host.
+Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). The Express API runs on port `3001`. Local MongoDB records are saved in `.data/mongodb`.
 
-Synthetic demo accounts: `alice`, `bob`, `charlie`, `operator`. All use the **demo-only** password `ParcelDemo!24`. `operator` can use Operations; customer accounts can send and receive. The seed command adds missing demo records and preserves existing records.
+## Try the demo
 
-Configuration is optional. Defaults work without `.env`; Node prints an informational message when it is absent. To customize, copy `.env.example` to `.env` and edit it locally. A random encryption secret is generated in `.data/session-secret` unless `SESSION_SECRET` is set. Keep that secret stable to reveal existing receipt codes after restarting.
+The synthetic accounts `alice`, `bob`, `charlie` and `operator` use the demo-only password `ParcelDemo!24`. The seed command adds missing demo records and preserves existing records.
 
-For the built app, keep MongoDB running and use:
+1. Sign in as `alice` and create a shipment for `bob`. Choose **Door to door** or **Pickup point**.
+2. Sign in as `operator`, open **Operations**, assign a courier and move the parcel to **Out for delivery** or **Ready for pickup**.
+3. Sign in as `bob`, open **Received** and reveal the six-digit code.
+4. Sign in as `operator` again. Enter the code in **Parcel desk** and confirm handover.
+5. Open the parcel timeline to see the final state and recorded events. Repeat with the other delivery method to demonstrate both paths.
 
-```sh
-npm run build
-npm start
-```
+## Optional MongoDB Atlas setup
 
-Open **http://127.0.0.1:3001/**. Stop an existing `npm run dev` API first because both use port 3001. All servers bind to loopback for this local prototype.
-
-### Optional MongoDB Atlas / 選用 Atlas
-
-Use a dedicated Atlas database user with `readWrite` on `thomas_express_demo` and allow the backend's egress IP in the Atlas project. Use the cluster host from Atlas and percent-encode the database password. [Atlas connection instructions](https://www.mongodb.com/docs/atlas/driver-connection/) · [Password encoding](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password)
-
-Set the following in the Git-ignored root `.env`. Use the same existing `SESSION_SECRET` on every backend that shares the database so receipt codes remain readable when a database password is rotated or the backend restarts.
+Use a database user with `readWrite` access to the synthetic demo database and add the backend machine's outbound IP to the Atlas IP Access List. Put the real connection values in the Git-ignored `.env` beside `package.json`. Use the same stable `SESSION_SECRET` across backend instances sharing the database so existing receipt codes remain readable.
 
 ```dotenv
 MONGODB_URI=mongodb+srv://<APP_USER>:<URL_ENCODED_PASSWORD>@<ATLAS_CLUSTER_HOST>/?retryWrites=true&w=majority
 MONGODB_DATABASE=thomas_express_demo
 SESSION_SECRET=<STABLE_SERVER_ONLY_SECRET_AT_LEAST_32_CHARACTERS>
+PORT=3011
+APP_ORIGINS=http://127.0.0.1:3011,http://localhost:3011
 ```
 
-Run `npm run dev` directly for Atlas. Open **http://127.0.0.1:5173/** and check **http://127.0.0.1:3001/api/health** for HTTP 200 with `databaseName: "thomas_express_demo"`. For writes or seeding during verification, target a separate database with only synthetic data and credentials scoped to that database. The normal test commands below use their own local MongoDB processes.
-
-### Checks / 測試
+Confirm the database target before seeding. For the Atlas demo, build and serve the app directly through Express:
 
 ```sh
-npm test
-npm run test:e2e
+npm ci
+npm run seed
 npm run build
+npm start
+```
+
+Open [http://localhost:3011/](http://localhost:3011/). Check [`/api/health`](http://localhost:3011/api/health) for HTTP `200` and `databaseName` set to `thomas_express_demo`. Keep the Atlas URI and session secret in the backend `.env`.
+
+## How it is built
+
+| Layer | Technology and responsibility |
+| --- | --- |
+| **Frontend** | React and Vite provide the Customer and Operator screens, bilingual interface and SVG route map. |
+| **Backend** | Express handles sessions, shipment validation, role checks, delivery events and receipt-code verification. |
+| **Database** | MongoDB stores accounts, sessions and shipments, including each shipment's tracking history. |
+
+## Tests and release evidence
+
+From the repository root:
+
+```sh
+npx playwright install chromium
+npm run check
+npm run test:e2e
 npm run format:check
 ```
 
-API tests and browser tests start isolated MongoDB processes; they do not reset the development database. Browser tests build and serve the app on port 3101. The persistence test actually stops and restarts MongoDB. `npm run check` runs API/persistence tests and the production build. Actions remains disabled; these are local checks, not CI.
+`npm run check` runs the unit, API, persistence and startup checks followed by a production build. The Chromium suite tests the main browser workflows. Both suites use isolated MongoDB instances.
 
-### Try the complete journey / 示範
+The Phase 1 release passed **37 automated checks** and **17 Chromium cases** locally. The Atlas demo also completed both delivery methods in Chromium. See the [release evidence](progress.md) and [test scenarios](docs/testing.md).
 
-1. Sign in as `alice`; create a shipment for the `bob` Receiver account. Choose Door to door or Pickup point.
-2. Sign out; sign in as `operator`. Open Operations, select the parcel, assign a demo courier and advance its status.
-3. When Out for delivery or Ready for pickup, sign in as `bob`, open Received and reveal the code.
-4. Sign in as `operator` and enter that code in Parcel desk to complete handover. The code is single use.
+## Project documentation
 
-Codes last 24 hours and lock after five wrong attempts; the operator can explicitly reissue while the parcel is ready. A seeded demo may need a code reissue if it is used more than 24 hours after seeding.
+- [Project scope and acceptance criteria](docs/scope.md)
+- [Architecture, shipment states and API](docs/implementation.md)
+- [Contribution workflow](CONTRIBUTING.md)
+- [Project progress](progress.md) and [current handoff](MEMORY.md)
 
-## Team workflow / 合作方式
-
-Clone once per computer, pull before starting, create a task branch, commit your own work and open a pull request. Another member reviews before the integration lead merges. These are team conventions unless an active branch rule enforces them.
-
-```sh
-git clone https://github.com/use1essx/Thomas-express.git
-cd Thomas-express
-git pull --ff-only
-git switch -c feature/your-task
-```
-
-Every human and AI contributor must read `progress.md`/`MEMORY.md` before work and update both after every project change, including documentation and UI/UX planning. Keep work local until the user explicitly asks to push/publish. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the record and UI/UX skill requirements. Do not put passwords, API keys, real customer data or personal logbooks here.
-
-## Documentation
-
-- [Scope and draft acceptance criteria](docs/scope.md)
-- [Team responsibilities — TBC](docs/team.md)
-- [Progress Review preparation and dates](docs/review-plan.md)
-- [Testing scenarios and local execution evidence](docs/testing.md)
-- [Report evidence and execution history](progress.md)
-- [Current handoff and decisions](MEMORY.md)
-- [Customer UI/UX brief and baseline](docs/ui-ux-improvement-plan.md)
-- [Product context](PRODUCT.md)
-- [Architecture, data rules and API](docs/implementation.md)
-- [Repository setup and limitations](docs/repository-setup.md)
-- [Contribution rules](CONTRIBUTING.md)
-
-## Cost approach
-
-Develop and run locally. No paid service, external routing API, real SMS/payment, cloud deployment or automated workflow is introduced. No native mobile installer is included. Each member is responsible for any cloud development resources they create unless a separate billing arrangement is explicitly enabled.
+**Phase 1 independent reviewer** — [ThomasMau0529, PR #11](https://github.com/use1essx/Thomas-express/pull/11#pullrequestreview-6134328186)
