@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { randomBytes, scryptSync } from 'node:crypto';
-import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { createApp } from '../server/app.js';
+import { connectDatabase } from '../server/database.js';
 
 let mongo, client, db, app;
 const secret = 'test-only-secret-not-for-real-deployments-123456';
@@ -31,13 +31,14 @@ const fixture = (extra = {}) => ({
 before(
   async () => {
     mongo = await MongoMemoryServer.create();
-    client = await MongoClient.connect(mongo.getUri());
-    db = client.db('api_tests');
+    ({ client, db } = await connectDatabase(mongo.getUri(), 'api_tests'));
   },
   { timeout: 180_000 },
 );
 beforeEach(async () => {
-  await db.dropDatabase();
+  await Promise.all(
+    ['users', 'shipments', 'sessions'].map((name) => db.collection(name).deleteMany({})),
+  );
   const salt = randomBytes(16).toString('hex');
   const passwordHash = `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
   await db.collection('users').insertMany(
@@ -98,6 +99,50 @@ test('requires login and returns a healthy database status', async () => {
   assert.equal((await request(app).get('/api/shipments')).status, 401);
   assert.equal((await request(app).get('/api/health')).status, 200);
 });
+
+test('concurrent creates and a later retry share one shipment per authenticated sender', async () => {
+  const alice = await login();
+  const key = 'create-retry-1';
+  const send = (agent, body) =>
+    write(agent.post('/api/shipments')).set('Idempotency-Key', key).send(body);
+  const [first, retry] = await Promise.all([send(alice, fixture()), send(alice, fixture())]);
+  assert.equal(first.status, 201);
+  assert.equal(retry.status, 201);
+  const original = first.body.shipment;
+  assert.equal(retry.body.shipment.trackingNumber, original.trackingNumber);
+  assert.equal(retry.body.shipment.id, original.id);
+  assert.equal(await db.collection('shipments').countDocuments({ senderId: 'alice' }), 1);
+  assert.equal(original.creationRequest, undefined);
+  assert.equal(original.events.length, 1);
+
+  const same = await send(
+    alice,
+    fixture({ senderName: '  Alice Demo  ', pickupPointId: 'central-point' }),
+  );
+  assert.equal(same.status, 201);
+  assert.equal(same.body.shipment.id, original.id);
+  const conflict = await send(alice, fixture({ description: 'Different synthetic parcel' }));
+  assert.equal(conflict.status, 409);
+  assert.equal(
+    conflict.body.error,
+    'This submission key was already used for different shipment details.',
+  );
+  assert.equal(await db.collection('shipments').countDocuments({ senderId: 'alice' }), 1);
+  const charlie = await login('charlie');
+  const other = await send(charlie, fixture());
+  assert.equal(other.status, 201);
+  assert.notEqual(other.body.shipment.trackingNumber, original.trackingNumber);
+  assert.equal(other.body.shipment.senderId, 'charlie');
+});
+
+test('rejects a malformed idempotency key without creating a shipment', async () => {
+  const alice = await login();
+  const result = await write(alice.post('/api/shipments'))
+    .set('Idempotency-Key', 'invalid,key')
+    .send(fixture());
+  assert.equal(result.status, 400);
+  assert.equal(await db.collection('shipments').countDocuments(), 0);
+});
 test('login survives a new app instance and logout invalidates the session', async () => {
   const res = await write(request(app).post('/api/auth/login')).send({
     username: 'alice',
@@ -108,10 +153,10 @@ test('login survives a new app instance and logout invalidates the session', asy
   assert.match(res.headers['set-cookie'][0], /HttpOnly/);
   assert.match(res.headers['set-cookie'][0], /SameSite=Strict/);
   const restarted = createApp({ db, secret, origins: [origin] });
-  assert.equal(
-    (await request(restarted).get('/api/auth/me').set('Cookie', cookie)).body.user.id,
-    'alice',
-  );
+  const { body: session } = await request(restarted).get('/api/auth/me').set('Cookie', cookie);
+  assert.equal(session.user.id, 'alice');
+  assert.ok(Date.parse(session.expiresAt) > Date.now());
+  assert.equal(session.expiresAt, res.body.expiresAt);
   assert.equal(
     (await write(request(restarted).post('/api/auth/logout').set('Cookie', cookie)).send({}))
       .status,

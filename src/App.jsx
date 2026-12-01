@@ -1,27 +1,12 @@
-import { useEffect, useState } from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Clock3,
-  Inbox,
-  LayoutDashboard,
-  LogOut,
-  MapPin,
-  Package,
-  Plus,
-  RefreshCw,
-  Search,
-  Send,
-  Truck,
-} from 'lucide-react';
-import { isComplete } from '../shared/catalog.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { LayoutDashboard, LogOut, Send, Truck } from 'lucide-react';
 import { api, navigate } from './api.js';
-import { Brand, Busy, ParcelTable } from './components.jsx';
+import { Brand, Busy } from './components.jsx';
 import Login from './Login.jsx';
 import NewShipment from './NewShipment.jsx';
+import Overview, { readOverviewView, saveOverviewView } from './Overview.jsx';
 import ParcelDetail from './ParcelDetail.jsx';
-import RouteMap from './RouteMap.jsx';
+import useShipmentDraft from './useShipmentDraft.js';
 import { LanguageSelector, useLanguage } from './Language.jsx';
 
 function useRoute() {
@@ -37,70 +22,116 @@ function useRoute() {
 function Workspace({ user, onLogout }) {
   const { t } = useLanguage();
   const route = useRoute();
-  const [shipments, setShipments] = useState([]);
-  const [contacts, setContacts] = useState([]);
-  const [metadata, setMetadata] = useState({ points: [], locations: [] });
-  const [tab, setTab] = useState('all');
-  const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const isOperations = route === '/operations' && user.isOperator;
+  const listRoute = isOperations ? '/operations' : '/';
+  const detailId = route.match(/^\/parcels\/([a-f0-9]{24})$/i)?.[1];
+  const [list, setList] = useState({ shipments: [], updatedAt: null, error: '', busy: true });
+  const [view, setView] = useState(() => readOverviewView(user.id));
+  const [operationsView, setOperationsView] = useState({ filter: 'all', query: '' });
+  const [metadata, setMetadata] = useState(null);
+  const [metadataError, setMetadataError] = useState('');
+  const [metadataRevision, setMetadataRevision] = useState(0);
   const [revision, setRevision] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
-  const refresh = () => setRevision((n) => n + 1);
+  const [logoutError, setLogoutError] = useState('');
+  const [created, setCreated] = useState(null);
+  const returnPositions = useRef(new Map());
+  const previousDetail = useRef(null);
+  const refresh = () => {
+    setList((current) => ({ ...current, error: '', busy: true }));
+    setRevision((current) => current + 1);
+  };
+
+  const draft = useShipmentDraft(user, metadata, (shipment) => {
+    setCreated(shipment);
+    refresh();
+    navigate(`/parcels/${shipment.id}`);
+  });
   useEffect(() => {
-    let active = true;
-    setError('');
-    Promise.all([
-      api(user.isOperator ? '/operations/shipments' : '/shipments'),
-      api('/contacts'),
-      api('/pickup-points'),
-    ])
-      .then(([parcels, people, meta]) => {
-        if (active) {
-          setShipments(parcels.shipments);
-          setContacts(people.contacts);
-          setMetadata(meta);
-        }
+    if (created && created.id === detailId) setCreated(null);
+  }, [created, detailId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api(user.isOperator ? '/operations/shipments' : '/shipments', { signal: controller.signal })
+      .then(({ shipments }) => {
+        if (!controller.signal.aborted)
+          setList({ shipments, updatedAt: new Date().toISOString(), error: '', busy: false });
       })
       .catch((err) => {
-        if (active) setError(err.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted)
+          setList((current) => ({ ...current, error: err.message, busy: false }));
       });
+    return () => controller.abort();
+  }, [user.isOperator, revision]);
+
+  const needsMetadata = route === '/new' && !metadata;
+  useEffect(() => {
+    if (!needsMetadata) return;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    setMetadataError('');
+    Promise.all([api('/contacts', options), api('/pickup-points', options)])
+      .then(([{ contacts }, places]) => {
+        if (!controller.signal.aborted) setMetadata({ contacts, ...places });
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setMetadataError(err.message);
+      });
+    return () => controller.abort();
+  }, [needsMetadata, metadataRevision]);
+
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
     return () => {
-      active = false;
+      window.history.scrollRestoration = previous;
     };
-  }, [user.id, revision, user.isOperator]);
+  }, []);
+
+  useLayoutEffect(() => {
+    const exitedDetail = previousDetail.current;
+    previousDetail.current = detailId;
+    const position = returnPositions.current.get(exitedDetail);
+    if (!position || detailId || route === '/new' || position.route !== listRoute) return;
+    const row = document.querySelector(`[data-parcel-id="${exitedDetail}"]`);
+    window.scrollTo(
+      0,
+      row ? window.scrollY + row.getBoundingClientRect().top - position.offset : position.scrollY,
+    );
+    row?.focus({ preventScroll: true });
+  }, [route, listRoute, detailId]);
+
+  function openParcel(id) {
+    const row = document.querySelector(`[data-parcel-id="${id}"]`);
+    returnPositions.current.set(id, {
+      route: listRoute,
+      offset: row?.getBoundingClientRect().top ?? 0,
+      scrollY: window.scrollY,
+    });
+    navigate(`/parcels/${id}`);
+  }
+
+  function updateView(next) {
+    if (isOperations) {
+      setOperationsView(next);
+    } else {
+      setView(next);
+      saveOverviewView(user.id, next);
+    }
+  }
+
   async function signOut() {
     setLoggingOut(true);
+    setLogoutError('');
     try {
       await api('/auth/logout', { method: 'POST', body: {} });
-      navigate('/');
       onLogout();
     } catch (err) {
-      setError(err.message);
+      setLogoutError(err.message);
       setLoggingOut(false);
     }
   }
-  const isOperations = route === '/operations' && user.isOperator;
-  const detailMatch = route.match(/^\/parcels\/([a-f0-9]{24})$/i);
-  const visible = shipments.filter(
-    (s) =>
-      (isOperations || tab === 'all' || (tab === 'sent' ? s.senderId : s.receiverId) === user.id) &&
-      `${s.trackingNumber} ${s.description} ${s.receiverName} ${s.origin.name} ${s.destination.name}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
-  const total = shipments.length,
-    travelling = shipments.filter(
-      (s) => !isComplete(s.status) && s.status !== 'pending_collection',
-    ).length,
-    ready = shipments.filter((s) => s.status === 'ready_for_pickup').length,
-    completed = shipments.filter((s) => isComplete(s.status)).length;
-  const featured =
-    shipments.find((s) => !isComplete(s.status) && s.status !== 'pending_collection') ??
-    shipments[0];
   return (
     <div className="app-layout">
       <a
@@ -168,7 +199,7 @@ function Workspace({ user, onLogout }) {
             {t('Workspace')} <span>/</span>{' '}
             <strong>
               {t(
-                detailMatch
+                detailId
                   ? 'Parcel details'
                   : route === '/new'
                     ? 'Create shipment'
@@ -188,218 +219,50 @@ function Workspace({ user, onLogout }) {
           </div>
         </header>
         <main id="main-content" tabIndex={-1}>
-          {error && (
-            <div className="error-banner" role="alert">
-              {t(error)}
-              <button className="text-button" onClick={refresh}>
+          {logoutError && (
+            <div className="error-banner">
+              <span role="alert">{t(logoutError)}</span>
+              <button className="text-button" onClick={signOut} disabled={loggingOut}>
                 {t('Try again')}
               </button>
             </div>
           )}
-          {loading ? (
-            <Busy />
-          ) : route === '/new' ? (
-            <NewShipment
-              user={user}
-              contacts={contacts}
-              points={metadata.points}
-              locations={metadata.locations}
-              onCreated={refresh}
-            />
-          ) : detailMatch ? (
+          {route === '/new' ? (
+            metadata ? (
+              <NewShipment metadata={metadata} draft={draft} />
+            ) : metadataError ? (
+              <div className="error-banner">
+                <span role="alert">{t(metadataError)}</span>
+                <button
+                  className="text-button"
+                  onClick={() => setMetadataRevision((current) => current + 1)}
+                >
+                  {t('Try again')}
+                </button>
+              </div>
+            ) : (
+              <Busy />
+            )
+          ) : detailId ? (
             <ParcelDetail
-              key={detailMatch[1]}
-              id={detailMatch[1]}
+              key={detailId}
+              id={detailId}
               user={user}
+              initialShipment={created?.id === detailId ? created : null}
               onChanged={refresh}
             />
           ) : (
-            <>
-              <div className="page-heading">
-                <div>
-                  <span className="section-kicker">
-                    {isOperations
-                      ? t('THE PARCEL DESK')
-                      : t('Hello, {name}', { name: user.displayName.split(' ')[0] })}
-                  </span>
-                  <h1>
-                    {t(isOperations ? 'Keep the city moving.' : 'Your parcels, in good hands.')}
-                  </h1>
-                  <p>
-                    {t(
-                      isOperations
-                        ? 'Assign, collect and hand over. One clear step at a time.'
-                        : 'A little overview of everything coming and going.',
-                    )}
-                  </p>
-                </div>
-                <button className="button primary" onClick={() => navigate('/new')}>
-                  <Plus size={18} /> {t('Create shipment')}
-                </button>
-              </div>
-              <section className="stats-grid" aria-label={t('Parcel summary')}>
-                {[
-                  [Package, total, 'All parcels', 'Your delivery stories', 'neutral'],
-                  [Truck, travelling, 'On the move', 'A little closer to arrival', 'orange'],
-                  [MapPin, ready, 'Ready for pickup', 'Waiting at a nearby point', 'violet'],
-                  [Check, completed, 'Safely delivered', 'Good things have arrived', 'green'],
-                ].map(([Icon, value, title, subtitle, color]) => (
-                  <div className="stat-card" key={title}>
-                    <div className="stat-top">
-                      <span>{t(title)}</span>
-                      <span className={`stat-icon stat-${color}`}>
-                        <Icon size={17} />
-                      </span>
-                    </div>
-                    <strong>{String(value).padStart(2, '0')}</strong>
-                    <small>{t(subtitle)}</small>
-                  </div>
-                ))}
-              </section>
-              {!isOperations && (
-                <section className="overview-grid">
-                  <div className="delivery-story">
-                    <span className="story-kicker">
-                      <span className="live-dot" /> {t('MADE FOR YOUR EVERYDAY')}
-                    </span>
-                    <h2>
-                      {t('Big city.')}
-                      <br />
-                      <span>{t('Little distances.')}</span>
-                    </h2>
-                    <p>
-                      {t('From your doorstep to their happy place.')}
-                      <br />
-                      {t('Local parcels, thoughtfully delivered.')}
-                    </p>
-                    <button className="story-link" onClick={() => navigate('/new')}>
-                      {t('Send a little something')} <ArrowUpRight size={17} />
-                    </button>
-                    <div className="parcel-illustration" aria-hidden="true">
-                      <div className="illustration-orbit orbit-one" />
-                      <div className="illustration-orbit orbit-two" />
-                      <div className="illustration-dot dot-one" />
-                      <div className="illustration-dot dot-two" />
-                      <div className="box-top" />
-                      <div className="box-front">
-                        <span className="box-tape" />
-                        <span className="box-label">
-                          thomas
-                          <br />
-                          <b>express.</b>
-                        </span>
-                        <span className="box-arrow">↗</span>
-                      </div>
-                      <div className="box-side" />
-                      <div className="box-bottom-shadow" />
-                    </div>
-                    <span className="story-bottom">
-                      {t('HONG KONG')} <span>22.3193° N · 114.1694° E</span>
-                    </span>
-                  </div>
-                  <section className="panel network-panel">
-                    <div className="panel-heading">
-                      <h2>{t('Your local connections')}</h2>
-                      <span className="subtle-tag">{t('ROUTE PREVIEW')}</span>
-                    </div>
-                    <RouteMap shipment={featured} compact />
-                    <div className="network-footer">
-                      <span>
-                        <span className="live-dot" /> {t('A small city. A connected network.')}
-                      </span>
-                      {featured && (
-                        <button
-                          className="text-button"
-                          onClick={() => navigate(`/parcels/${featured.id}`)}
-                        >
-                          {t('View parcel')} <ArrowRight size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                </section>
-              )}
-              <section className="panel shipments-panel">
-                <div className="shipments-heading">
-                  <div>
-                    <h2>
-                      {t(isOperations ? 'Delivery queue' : 'Your parcels')}{' '}
-                      <span className="count-badge">{total}</span>
-                    </h2>
-                    <p>
-                      {t(
-                        isOperations
-                          ? 'Select a parcel to record its next step.'
-                          : 'Every parcel has a journey. Here is yours.',
-                      )}
-                    </p>
-                  </div>
-                  <button
-                    className="icon-button"
-                    aria-label={t('Refresh parcels')}
-                    onClick={refresh}
-                  >
-                    <RefreshCw size={16} />
-                  </button>
-                </div>
-                <div className="table-toolbar">
-                  <div className="tabs" role="group" aria-label={t('Parcel view')}>
-                    {(isOperations
-                      ? [['all', 'All deliveries', Package]]
-                      : [
-                          ['all', 'All parcels', Package],
-                          ['sent', 'Sent', Send],
-                          ['received', 'Received', Inbox],
-                        ]
-                    ).map(([value, label, Icon]) => (
-                      <button
-                        className={tab === value || isOperations ? 'selected' : ''}
-                        key={value}
-                        aria-pressed={tab === value || isOperations}
-                        onClick={() => setTab(value)}
-                      >
-                        <Icon size={14} />
-                        {t(label)}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="search-field">
-                    <Search size={16} />
-                    <input
-                      aria-label={t('Search parcels')}
-                      placeholder={t('Search your parcels…')}
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <ParcelTable
-                  shipments={visible}
-                  operations={isOperations}
-                  onOpen={(id) => navigate(`/parcels/${id}`)}
-                />
-                <div className="table-footer">
-                  <span>
-                    {t(
-                      visible.length === 1
-                        ? '{count} parcel · updated when you refresh'
-                        : '{count} parcels · updated when you refresh',
-                      { count: visible.length },
-                    )}
-                  </span>
-                  <span>
-                    <Clock3 size={12} /> {t('Hong Kong time')}
-                  </span>
-                </div>
-              </section>
-            </>
+            <Overview
+              user={user}
+              operations={isOperations}
+              list={list}
+              view={isOperations ? operationsView : view}
+              onView={updateView}
+              onRefresh={refresh}
+              onOpen={openParcel}
+            />
           )}
-          <footer className="workspace-footer">
-            <span>
-              {t('Thoughtfully delivered.')} <b>thomas express.</b>
-            </span>
-            <span>{t('PHASE 01 · SYNTHETIC DEMO DATA')}</span>
-          </footer>
+          <footer className="workspace-footer">{t('PHASE 01 · SYNTHETIC DEMO DATA')}</footer>
         </main>
       </div>
     </div>
@@ -408,26 +271,48 @@ function Workspace({ user, onLogout }) {
 
 export default function App() {
   const { t } = useLanguage();
-  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  function endSession() {
+    saveOverviewView();
+    setSession(null);
+    navigate('/');
+  }
+
   useEffect(() => {
     api('/auth/me')
-      .then(({ user: u }) => setUser(u))
+      .then(setSession)
       .catch((err) => {
-        if (err.status !== 401) setError(err.message);
+        if (err.status === 401) saveOverviewView();
+        else setError(err.message);
       })
       .finally(() => setLoading(false));
-    const expire = () => {
-      setUser(null);
-      navigate('/');
-    };
-    window.addEventListener('session-expired', expire);
-    return () => window.removeEventListener('session-expired', expire);
+    window.addEventListener('session-expired', endSession);
+    return () => window.removeEventListener('session-expired', endSession);
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    const expiresAt = Date.parse(session.expiresAt);
+    if (!Number.isFinite(expiresAt)) return;
+    function expireWhenDue() {
+      if (Date.now() >= expiresAt) endSession();
+    }
+    const timer = window.setTimeout(expireWhenDue, Math.max(0, expiresAt - Date.now()));
+    window.addEventListener('focus', expireWhenDue);
+    document.addEventListener('visibilitychange', expireWhenDue);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', expireWhenDue);
+      document.removeEventListener('visibilitychange', expireWhenDue);
+    };
+  }, [session]);
+
   if (loading) return <Busy text="Getting your workspace ready…" />;
-  return user ? (
-    <Workspace key={user.id} user={user} onLogout={() => setUser(null)} />
+  return session ? (
+    <Workspace key={session.user.id} user={session.user} onLogout={endSession} />
   ) : (
     <>
       {error && (
@@ -436,8 +321,8 @@ export default function App() {
         </div>
       )}
       <Login
-        onLogin={(u) => {
-          setUser(u);
+        onLogin={(next) => {
+          setSession(next);
           setError('');
         }}
       />

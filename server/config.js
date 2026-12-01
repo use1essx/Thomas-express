@@ -8,6 +8,8 @@ export async function loadSecret() {
       throw new Error('SESSION_SECRET must contain at least 32 characters.');
     return process.env.SESSION_SECRET;
   }
+  if (process.env.MONGODB_URI?.startsWith('mongodb+srv://'))
+    throw new Error('Set a stable SESSION_SECRET of at least 32 characters for an SRV database.');
   const directory = resolve('.data');
   const file = resolve(directory, 'session-secret');
   await mkdir(directory, { recursive: true });

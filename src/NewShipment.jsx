@@ -1,39 +1,17 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Home, MapPin, Package, Check } from 'lucide-react';
-import { api, navigate } from './api.js';
+import { useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, Home, MapPin, Check } from 'lucide-react';
+import { navigate } from './api.js';
 import { Field } from './components.jsx';
 import { useLanguage } from './Language.jsx';
 
-export default function NewShipment({ user, contacts, points, locations, onCreated }) {
+export default function NewShipment({ metadata, draft }) {
   const { t, placeName } = useLanguage();
-  const [values, setValues] = useState({
-    senderName: user.displayName,
-    senderPhone: '',
-    senderAddress: '',
-    originId: 'kwun-tong',
-    receiverId: '',
-    receiverName: '',
-    receiverPhone: '',
-    receiverAddress: '',
-    destinationId: 'central',
-    pickupPointId: points[0]?.id ?? '',
-    mode: 'doorstep',
-    description: '',
-    weight: '',
-  });
-  const [errors, setErrors] = useState({});
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const update = (key, value) => {
-    setValues((v) => ({
-      ...v,
-      [key]: value,
-      ...(key === 'receiverId'
-        ? { receiverName: contacts.find((u) => u.id === value)?.displayName ?? '' }
-        : {}),
-    }));
-    setErrors((e) => ({ ...e, [key]: null }));
-  };
+  const { contacts, points, locations } = metadata;
+  const { values, errors, error, attempt, busy, update, submit } = draft;
+  const form = useRef(null);
+  useEffect(() => {
+    if (attempt) form.current.querySelector('[aria-invalid="true"], [data-submit-error]')?.focus();
+  }, [attempt]);
   const input = (key, label, props = {}) => (
     <Field
       key={key}
@@ -48,14 +26,8 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
     />
   );
   const select = (key, label, options, placeholder) => (
-    <Field name={key} label={label} error={errors[key]}>
-      <select
-        id={key}
-        value={values[key]}
-        onChange={(e) => update(key, e.target.value)}
-        required
-        aria-invalid={Boolean(errors[key])}
-      >
+    <Field name={key} label={label} error={errors[key]} required>
+      <select id={key} value={values[key]} onChange={(e) => update(key, e.target.value)}>
         {placeholder && <option value="">{t(placeholder)}</option>}
         {options.map((o) => (
           <option key={o.id} value={o.id}>
@@ -65,147 +37,120 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
       </select>
     </Field>
   );
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    setErrors({});
-    try {
-      const result = await api('/shipments', {
-        method: 'POST',
-        body: { ...values, weight: Number(values.weight) },
-      });
-      onCreated();
-      navigate(`/parcels/${result.shipment.id}`);
-    } catch (err) {
-      setError(err.message);
-      setErrors(err.fields ?? {});
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
-    <>
+    <div className="create-page">
       <button className="back-link" onClick={() => navigate('/')}>
         <ArrowLeft size={16} /> {t('Back to parcels')}
       </button>
       <div className="page-heading">
         <div>
-          <span className="section-kicker">{t('A NEW DELIVERY STORY')}</span>
-          <h1>{t('Send something good.')}</h1>
-          <p>{t('A few details, and your parcel is on its way.')}</p>
+          <h1>{t('Create shipment')}</h1>
+          <p>{t('Fields marked with * are required.')}</p>
         </div>
-        <span className="heading-icon">
-          <Package size={27} />
-        </span>
       </div>
-      <form className="shipment-form" onSubmit={submit}>
-        <section className="panel form-section">
-          <div className="form-section-title">
-            <span>01</span>
-            <div>
-              <h2>{t('From you')}</h2>
-              <p>{t('Where should we collect the parcel?')}</p>
+      <form className="shipment-form" ref={form} onSubmit={submit} noValidate>
+        <fieldset className="shipment-fields" disabled={busy}>
+          <section className="panel form-section">
+            <div className="form-section-title">
+              <div>
+                <h2>{t('From you')}</h2>
+                <p>{t('Where should we collect the parcel?')}</p>
+              </div>
             </div>
-          </div>
-          <div className="form-grid">
-            {input('senderName', 'Sender name', { autoComplete: 'name' })}
-            {input('senderPhone', 'Sender phone', {
-              inputMode: 'numeric',
-              pattern: '[0-9]{8}',
-              minLength: 8,
-              maxLength: 8,
-              placeholder: '8-digit demo number',
-            })}
-            {select('originId', 'Pickup district', locations)}
-            {input('senderAddress', 'Pickup address', {
-              placeholder: 'DEMO building, floor and street',
-            })}
-          </div>
-        </section>
-        <section className="panel form-section">
-          <div className="form-section-title">
-            <span>02</span>
-            <div>
-              <h2>{t('To someone')}</h2>
-              <p>{t('Choose how your parcel meets its receiver.')}</p>
+            <div className="form-grid">
+              {input('senderName', 'Sender name', { autoComplete: 'name' })}
+              {input('senderPhone', 'Sender phone', {
+                type: 'tel',
+                inputMode: 'numeric',
+                hint: 'Use an eight-digit Hong Kong demo phone number.',
+              })}
+              {select('originId', 'Pickup district', locations)}
+              {input('senderAddress', 'Pickup address', {
+                placeholder: 'DEMO building, floor and street',
+              })}
             </div>
-          </div>
-          <div className="delivery-choices">
-            {[
-              ['doorstep', Home, 'Door to door', 'Delivered to their address'],
-              ['pickup', MapPin, 'Pickup point', 'Collected when they are ready'],
-            ].map(([mode, Icon, title, subtitle]) => (
-              <label
-                className={`delivery-choice ${values.mode === mode ? 'selected' : ''}`}
-                key={mode}
-              >
-                <input
-                  type="radio"
-                  name="delivery-mode"
-                  value={mode}
-                  checked={values.mode === mode}
-                  onChange={() => update('mode', mode)}
-                />
-                <Icon size={22} />
-                <span>
-                  <strong>{t(title)}</strong>
-                  <small>{t(subtitle)}</small>
-                </span>
-                <span className="choice-check">{values.mode === mode && <Check size={12} />}</span>
-              </label>
-            ))}
-          </div>
-          <div className="form-grid">
-            {select('receiverId', 'Receiver account', contacts, 'Select a demo receiver')}
-            {input('receiverName', 'Receiver name')}
-            {input('receiverPhone', 'Receiver phone', {
-              inputMode: 'numeric',
-              pattern: '[0-9]{8}',
-              minLength: 8,
-              maxLength: 8,
-            })}
-            {values.mode === 'pickup'
-              ? select('pickupPointId', 'Pickup point', points)
-              : select('destinationId', 'Destination district', locations)}
-            {values.mode === 'doorstep' && (
-              <div className="span-two">
-                {input('receiverAddress', 'Delivery address', {
-                  placeholder: 'DEMO building, floor and street',
-                })}
+          </section>
+          <section className="panel form-section">
+            <div className="form-section-title">
+              <div>
+                <h2>{t('To someone')}</h2>
+                <p>{t('Choose how your parcel meets its receiver.')}</p>
+              </div>
+            </div>
+            <div className="delivery-choices" role="group" aria-label={t('Delivery method')}>
+              {[
+                ['doorstep', Home, 'Door to door', 'Delivered to their address'],
+                ['pickup', MapPin, 'Pickup point', 'Collected when they are ready'],
+              ].map(([mode, Icon, title, subtitle]) => (
+                <label
+                  className={`delivery-choice ${values.mode === mode ? 'selected' : ''}`}
+                  key={mode}
+                >
+                  <input
+                    type="radio"
+                    name="delivery-mode"
+                    value={mode}
+                    checked={values.mode === mode}
+                    onChange={() => update('mode', mode)}
+                  />
+                  <Icon size={22} />
+                  <span>
+                    <strong>{t(title)}</strong>
+                    <small>{t(subtitle)}</small>
+                  </span>
+                  <span className="choice-check">
+                    {values.mode === mode && <Check size={12} />}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="form-grid">
+              {select('receiverId', 'Receiver account', contacts, 'Select a demo receiver')}
+              {input('receiverName', 'Receiver name')}
+              {input('receiverPhone', 'Receiver phone', {
+                type: 'tel',
+                inputMode: 'numeric',
+                hint: 'Use an eight-digit Hong Kong demo phone number.',
+              })}
+              {values.mode === 'pickup'
+                ? select('pickupPointId', 'Pickup point', points)
+                : select('destinationId', 'Destination district', locations)}
+              {values.mode === 'doorstep' && (
+                <div className="span-two">
+                  {input('receiverAddress', 'Delivery address', {
+                    placeholder: 'DEMO building, floor and street',
+                  })}
+                </div>
+              )}
+            </div>
+            {values.mode === 'pickup' && (
+              <div className="address-note">
+                <MapPin size={16} />
+                {points.find((p) => p.id === values.pickupPointId)?.address}
               </div>
             )}
-          </div>
-          {values.mode === 'pickup' && (
-            <div className="address-note">
-              <MapPin size={16} />
-              {points.find((p) => p.id === values.pickupPointId)?.address}
+          </section>
+          <section className="panel form-section">
+            <div className="form-section-title">
+              <div>
+                <h2>{t('The little details')}</h2>
+                <p>{t('Tell us what is travelling.')}</p>
+              </div>
             </div>
-          )}
-        </section>
-        <section className="panel form-section">
-          <div className="form-section-title">
-            <span>03</span>
-            <div>
-              <h2>{t('The little details')}</h2>
-              <p>{t('Tell us what is travelling.')}</p>
+            <div className="form-grid">
+              {input('description', 'Parcel description', {
+                placeholder: 'For example, books or a small gift',
+              })}
+              {input('weight', 'Weight (kg)', {
+                inputMode: 'decimal',
+                hint: 'Enter a weight greater than 0 and at most 30 kg.',
+                placeholder: '0.00',
+              })}
             </div>
-          </div>
-          <div className="form-grid">
-            {input('description', 'Parcel description', {
-              placeholder: 'For example, books or a small gift',
-            })}
-            {input('weight', 'Weight (kg)', {
-              type: 'number',
-              step: '0.01',
-              min: '0.01',
-              max: '30',
-              placeholder: '0.00',
-            })}
-          </div>
-        </section>
+          </section>
+        </fieldset>
         {error && (
-          <div className="error-banner" role="alert">
+          <div className="error-banner" role="alert" tabIndex={-1} data-submit-error>
             {t(error)}
           </div>
         )}
@@ -219,6 +164,6 @@ export default function NewShipment({ user, contacts, points, locations, onCreat
           </button>
         </div>
       </form>
-    </>
+    </div>
   );
 }

@@ -66,7 +66,15 @@ export default function RouteMap({ shipment, compact = false }) {
           strokeWidth="3"
         />
         <rect width="720" height="380" fill="url(#map-grid)" opacity="0.7" />
-        <text x="340" y="284" textAnchor="middle" fill="#7c9990" fontSize="11" letterSpacing="4">
+        <text
+          className="map-district"
+          x="340"
+          y="284"
+          textAnchor="middle"
+          fill="#7c9990"
+          fontSize="11"
+          letterSpacing="4"
+        >
           {label('VICTORIA HARBOUR')}
         </text>
         {locations.map((l) => {
@@ -74,7 +82,14 @@ export default function RouteMap({ shipment, compact = false }) {
           return (
             <g key={l.id}>
               <circle cx={x} cy={y} r="3" fill="#a3afa3" />
-              <text x={x} y={y + 21} textAnchor="middle" fill="#718075" fontSize="11">
+              <text
+                className="map-district"
+                x={x}
+                y={y + 21}
+                textAnchor="middle"
+                fill="#718075"
+                fontSize="11"
+              >
                 {placeName(l).toUpperCase()}
               </text>
             </g>

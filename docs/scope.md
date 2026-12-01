@@ -34,7 +34,7 @@ No skipping or reversing states. Invalid or unauthorized requests cannot update 
 ## Initial scope boundaries
 - Hong Kong local deliveries; synthetic data only.
 - One pickup and one destination per shipment; doorstep delivery or staffed demo pickup point.
-- React responsive web app, Express API and local MongoDB. See [implementation](implementation.md).
+- React responsive web app and Express API. Local MongoDB is the default, with optional MongoDB Atlas for the demo database. See [implementation](implementation.md).
 - One combined Customer/operator application, with selectable English and zh-HK interface text; browser-local language preference. Language changes do not change access or business data.
 - No real SF integration, real payments, live GPS, automatic routing, international customs, locker hardware, multi-hub sorting or warehouse inventory.
 - Cancellation, failed delivery, returns, pricing and notifications are optional future work, not initial commitments.

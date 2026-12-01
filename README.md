@@ -28,6 +28,10 @@ Customer creates a shipment → unique tracking number → Operator assigns a de
 
 Customers see their sent and received parcels. Only the associated Receiver can reveal a receipt code. The operator records progress using the Parcel desk. Synthetic Hong Kong data only; the SVG route is illustrative, not live GPS or road navigation. See [scope](docs/scope.md) and [implementation decisions](docs/implementation.md).
 
+- **Create shipment** keeps an in-memory draft while you move between workspace screens or switch languages. If the connection drops after submission, retry the same draft to recover its original tracking number. The browser warns before a full page reload or close when there are unsaved edits.
+- **Overview** shows active sent and received counts, an **Awaiting my pickup** filter, and the time of the last successful list update. The tab remembers its filter and search text across reloads. Returning from a parcel, including repeated browser Back and Forward, restores the list position and focuses the original row when available.
+- **Parcel details** shows the next step and lets you copy the tracking number. An eligible receiver can reveal the receipt code before reaching the timeline and route.
+
 ## Install, run and test / 本地啟動
 
 Prerequisite: **Node.js 24.x** with npm. Verified locally with Node 24.21.0 / npm 11.7.0 on Windows. No Docker engine or cloud account is required for the default setup.
@@ -45,7 +49,7 @@ Keep **terminal 1** running:
 npm run db
 ```
 
-This downloads and runs a real local MongoDB binary through `mongodb-memory-server`. Development records use WiredTiger in `.data/mongodb`; they are retained when the process stops. The first install/start requires internet access for dependency and binary downloads. No cloud database is used.
+This downloads and runs a real local MongoDB binary through `mongodb-memory-server`. Development records use WiredTiger in `.data/mongodb` and are retained when the process stops. The first install/start requires internet access for dependency and binary downloads.
 
 In **terminal 2**:
 
@@ -69,7 +73,21 @@ npm start
 
 Open **http://127.0.0.1:3001/**. Stop an existing `npm run dev` API first because both use port 3001. All servers bind to loopback for this local prototype.
 
-Run checks:
+### Optional MongoDB Atlas / 選用 Atlas
+
+Use a dedicated Atlas database user with `readWrite` on `thomas_express_demo` and allow the backend's egress IP in the Atlas project. Use the cluster host from Atlas and percent-encode the database password. [Atlas connection instructions](https://www.mongodb.com/docs/atlas/driver-connection/) · [Password encoding](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password)
+
+Set the following in the Git-ignored root `.env`. Use the same existing `SESSION_SECRET` on every backend that shares the database so receipt codes remain readable when a database password is rotated or the backend restarts.
+
+```dotenv
+MONGODB_URI=mongodb+srv://<APP_USER>:<URL_ENCODED_PASSWORD>@<ATLAS_CLUSTER_HOST>/?retryWrites=true&w=majority
+MONGODB_DATABASE=thomas_express_demo
+SESSION_SECRET=<STABLE_SERVER_ONLY_SECRET_AT_LEAST_32_CHARACTERS>
+```
+
+Run `npm run dev` directly for Atlas. Open **http://127.0.0.1:5173/** and check **http://127.0.0.1:3001/api/health** for HTTP 200 with `databaseName: "thomas_express_demo"`. For writes or seeding during verification, target a separate database with only synthetic data and credentials scoped to that database. The normal test commands below use their own local MongoDB processes.
+
+### Checks / 測試
 
 ```sh
 npm test
@@ -110,7 +128,7 @@ Every human and AI contributor must read `progress.md`/`MEMORY.md` before work a
 - [Testing scenarios and local execution evidence](docs/testing.md)
 - [Report evidence and execution history](progress.md)
 - [Current handoff and decisions](MEMORY.md)
-- [UI/UX improvement plan — not implemented](docs/ui-ux-improvement-plan.md)
+- [Customer UI/UX brief and baseline](docs/ui-ux-improvement-plan.md)
 - [Product context](PRODUCT.md)
 - [Architecture, data rules and API](docs/implementation.md)
 - [Repository setup and limitations](docs/repository-setup.md)

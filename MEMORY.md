@@ -2,33 +2,38 @@
 
 ## Status
 
-Phase 1, English/zh-HK and consolidated documentation are published on main through merged PRs #7/#8/#9, as explicitly authorized on 2026-10-30. Merged main b8bd311 passed fresh verification at 00:50 HKT: 33 unit/API/persistence/startup tests, 11 browser cases, production build and formatting. progress.md/MEMORY.md remain the protected canonical records; UI improvements remain planned, not implemented. Independent human review, team confirmation and second-member reproduction remain outstanding.
+The Phase 1 release is prepared on `feature/phase1-customer-workflows` from the published baseline `abd1226`. The release includes Customer workflows, request retry protection, browser history restoration and Atlas opt-in. At pre-publication verification, 37 local checks, 17 isolated Chromium cases, the production build, formatting and diff checks passed. The demo at `http://localhost:3011/` uses Atlas `thomas_express_demo`, with four standard accounts and fixtures and verified handovers through both modes. Independent teammate review, second-member setup reproduction and team confirmation remain outstanding.
 
 ## Root causes
 
 - MongoDB restart lost recent data on Windows because standalone process stop is forced; official driver now requires acknowledged journal writes (j: true). Actual restart test passes.
 - Cookie v2 renamed exports; use parseCookie/stringifySetCookie.
 - API startup configuration failure must close its MongoClient; tested actual process exits on short secret.
+- The shipment form previously owned the draft and request lock, so route unmount discarded both. The account-keyed workspace now owns them. The frontend clears the draft on successful create, logout or expiry, using the session deadline returned by login and `/auth/me` plus the existing authenticated `401` path.
+- The old Overview hid parcel controls below promotional panels and counted all ready pickups. The current counts and pickup filter use account role and shipment state, and list refresh keeps the last successful data on failure.
+- A lost creation response previously let the form send a second unkeyed POST. The form now retains a key by normalized draft payload, and MongoDB atomically enforces uniqueness for the authenticated sender and key. A matching retry returns the original tracking number. Changed details using the same key receive 409.
+- Overview used to discard its row bookmark after the first Back navigation. It now retains the bookmark by parcel in the signed-in workspace and restores position and focus on subsequent returns from that parcel.
 
 ## Decisions
 
 - Every human and AI contributor must read progress.md/MEMORY.md before work and update BOTH after any code, UI/UX, documentation, test, configuration, tooling or decision change. Preserve dated evidence in progress; keep this file a concise current snapshot. AGENTS.md and CONTRIBUTING.md define the mandatory workflow.
 - Root Plan.md, task_plan.md and findings.md were retired on 2026-10-30; do not recreate competing status ledgers. Product context remains in PRODUCT.md, business/design detail in docs/scope.md and docs/implementation.md, and the scoped UI/UX plan in docs/ui-ux-improvement-plan.md.
 - User explicitly instructed local-only work: do not git push or create/update remote PRs until the user explicitly asks to push. Keep planning and review local in the meantime.
-- Current exception: the user explicitly requested pushing this snapshot to GitHub and main on 2026-10-30. Publish via merge commits/PRs, preserving history; this does not grant blanket authorization for later pushes or imply independent/team review.
+- On 2026-12-01 the user authorized publishing this specific Phase 1 release through a feature branch and pull request targeting `main`, following repository review rules. The repository remains private.
 - React/Vite + Express + official MongoDB driver, JavaScript ESM, Node 24.
-- Local real MongoDB binary via mongodb-memory-server, persistent .data/mongodb for development; no running Docker engine required.
+- Local MongoDB through mongodb-memory-server is the default and keeps development records in `.data/mongodb`. Atlas uses the existing driver and ignored `.env`. The driver retains journaled writes and honors `w=majority` from the URI. All backend instances sharing the Atlas database must use the same stable server-side session secret. `/api/health` identifies the selected database.
 - Opaque eight-hour cookie sessions with hashed tokens in MongoDB and salted scrypt passwords; JSON/custom-header/origin write checks. Synthetic accounts and fixed operator flag rather than full RBAC.
 - Receiver-only six-digit code, 24-hour expiry, five wrong attempts lock, explicit operator reissue; encrypted locally and atomically consumed.
 - Embedded audit events; courier assignment before collection; two distinct delivery branches.
 - SVG district-level schematic, no external maps/cloud API. Synthetic data only.
 - Never spawn subagents for this repository without explicit user delegation.
 - Customer and operator are two uses within one React app, not separate apps. Language choice is browser-local, default en-HK, optional zh-HK; it preserves the current session/form and leaves data/API machine values unchanged. No translation service or added dependency.
-- UI/UX planning preference confirmed: preserve existing brand; improve readability, workflow and mobile usability; prioritize Customer sending/receiving before staff refinements.
+- Customer overview keeps only the account ID, filter and user-entered query in tab session storage. Drafts, list/detail responses and revealed codes stay in React memory. The initial successful list fetch sets its Hong Kong update time, and each successful refresh replaces it.
+- Receipt access, reissue and one-time handover checks continue to use the existing API. Session deadline metadata is additive and the data model is the same.
 - All UI/UX contributors must follow impeccable and landing-page-design guidance (installed personal skills; pinned sources in the UI/UX plan), respecting user scope, brand, bilingual behavior and actual rendered verification. Update both canonical records with the evidence; never claim unavailable skills/checks were applied.
 
 ## Next steps
 
-Team members can clone/pull main and follow README to start the baseline. Have a second member reproduce setup and the complete delivery journey, agree owners/reviewers and review the scoped UI/UX plan before implementation. For later changes, read both canonical records and require a new explicit push instruction; no UI implementation was authorized by this publication.
+Record at `http://localhost:3011/` using the standard synthetic fixtures. The supplied Atlas credential still grants write access beyond the demo database. An Atlas project administrator needs to issue a dedicated app credential with only `readWrite` on `thomas_express_demo` and scope it to the intended cluster. Replace only the URI in the ignored `.env`, retain the stable receipt secret, then restart port 3011 and recheck health and login. [progress.md](progress.md) records the latest release and live Atlas evidence. Staff dashboard layout and operations-detail navigation remain a later UI round.
 
 Merged PRs: https://github.com/use1essx/Thomas-express/pull/7 (Phase 1), https://github.com/use1essx/Thomas-express/pull/8 (language), https://github.com/use1essx/Thomas-express/pull/9 (records/cleanup). This was user-directed integration; it does not constitute independent review. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`.

@@ -54,7 +54,13 @@ test(
         });
       });
       const base = `http://127.0.0.1:${port}`;
-      assert.equal((await fetch(`${base}/api/health`)).status, 200);
+      const health = await fetch(`${base}/api/health`);
+      assert.equal(health.status, 200);
+      assert.deepEqual(await health.json(), {
+        status: 'ok',
+        database: 'connected',
+        databaseName: 'startup_tests',
+      });
       assert.equal((await fetch(`${base}/api/auth/me`)).status, 401);
     } finally {
       const exited = once(child, 'exit');
@@ -64,22 +70,46 @@ test(
   },
 );
 
-test(
-  'invalid secret exits with an error and closes the connected MongoDB client',
-  { timeout: 15_000 },
-  async () => {
-    const child = launch({ SESSION_SECRET: 'too-short' });
-    let output = '';
-    child.stderr.on('data', (part) => {
-      output += part;
-    });
-    const timer = setTimeout(() => child.kill(), 8000);
-    try {
-      const [code] = await once(child, 'exit');
-      assert.equal(code, 1, output);
-      assert.match(output, /SESSION_SECRET must contain at least 32 characters/);
-    } finally {
-      clearTimeout(timer);
-    }
-  },
-);
+test('an SRV database requires an explicit session secret before connection', async () => {
+  const child = launch({
+    MONGODB_URI: 'mongodb+srv://example.invalid/?retryWrites=true&w=majority',
+    SESSION_SECRET: '',
+  });
+  let output = '';
+  child.stderr.on('data', (part) => {
+    output += part;
+  });
+  const [code] = await once(child, 'exit');
+  assert.equal(code, 1);
+  assert.match(output, /Set a stable SESSION_SECRET of at least 32 characters/);
+  assert.doesNotMatch(output, /example\.invalid/);
+});
+
+test('invalid database configuration fails without logging connection string credentials', async () => {
+  const password = 'REDACTION_TEST_PASSWORD';
+  const child = launch({ MONGODB_URI: `mongodb://app:${password}@127.0.0.1:invalid` });
+  let output = '';
+  child.stderr.on('data', (part) => {
+    output += part;
+  });
+  const [code] = await once(child, 'exit');
+  assert.equal(code, 1);
+  assert.match(output, /Could not connect to or initialize the configured MongoDB database/);
+  assert.ok(!output.includes(password));
+});
+
+test('invalid secret exits before database initialization', { timeout: 15_000 }, async () => {
+  const child = launch({ SESSION_SECRET: 'too-short' });
+  let output = '';
+  child.stderr.on('data', (part) => {
+    output += part;
+  });
+  const timer = setTimeout(() => child.kill(), 8000);
+  try {
+    const [code] = await once(child, 'exit');
+    assert.equal(code, 1, output);
+    assert.match(output, /SESSION_SECRET must contain at least 32 characters/);
+  } finally {
+    clearTimeout(timer);
+  }
+});

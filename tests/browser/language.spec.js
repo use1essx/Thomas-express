@@ -6,7 +6,7 @@ async function signInChinese(page, username) {
   await page.getByLabel('用戶名稱').fill(username);
   await page.getByLabel('密碼', { exact: true }).fill('ParcelDemo!24');
   await page.getByRole('button', { name: '登入', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '你的包裹，放心交託。' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '你的包裹' })).toBeVisible();
 }
 
 test('language selection translates login, persists through reload/login/logout and can return to English', async ({
@@ -27,7 +27,7 @@ test('language selection translates login, persists through reload/login/logout 
   await page.getByLabel('用戶名稱').fill('alice');
   await page.getByLabel('密碼', { exact: true }).fill('ParcelDemo!24');
   await page.getByRole('button', { name: '登入', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '你的包裹，放心交託。' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '你的包裹' })).toBeVisible();
   await expect(page.getByRole('button', { name: '營運管理', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '登出', exact: true }).click();
   await expect(page.getByRole('heading', { name: '歡迎回來。' })).toBeVisible();
@@ -120,7 +120,7 @@ test('Chinese operator interface translates status, receipt errors, reissue and 
     return dialog.accept();
   });
   await page.getByRole('button', { name: '補發收件碼', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('包裹已更新');
+  await expect(page.getByRole('status').filter({ hasText: '包裹已更新' })).toBeVisible();
   await page.evaluate(() => {
     document.activeElement?.blur();
     window.scrollTo(0, 0);

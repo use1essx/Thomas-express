@@ -1,3 +1,4 @@
+import { cloneElement } from 'react';
 import { ArrowUpRight, LoaderCircle, Package, MapPin, ChevronRight } from 'lucide-react';
 import { statuses, isComplete } from '../shared/catalog.js';
 import { useLanguage } from './Language.jsx';
@@ -45,20 +46,33 @@ export function Busy({ text = 'Loading your parcels…' }) {
   );
 }
 
-export function Field({ label, name, error, children, ...props }) {
+export function Field({ label, name, error, hint, required, children, ...props }) {
   const { t } = useLanguage();
+  const showHint = hint && hint !== error;
+  const fieldProps = {
+    id: name,
+    name,
+    required,
+    'aria-invalid': Boolean(error),
+    'aria-describedby':
+      [showHint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined,
+  };
   return (
     <div className="field">
       <label htmlFor={name}>{t(label)}</label>
-      {children ?? (
+      {children ? (
+        cloneElement(children, fieldProps)
+      ) : (
         <input
-          id={name}
-          name={name}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${name}-error` : undefined}
           {...props}
+          {...fieldProps}
           placeholder={props.placeholder ? t(props.placeholder) : undefined}
         />
+      )}
+      {showHint && (
+        <span className="field-hint" id={`${name}-hint`}>
+          {t(hint)}
+        </span>
       )}
       {error && (
         <span className="field-error" id={`${name}-error`}>
@@ -71,16 +85,6 @@ export function Field({ label, name, error, children, ...props }) {
 
 export function ParcelTable({ shipments, onOpen, operations = false }) {
   const { t, placeName } = useLanguage();
-  if (!shipments.length)
-    return (
-      <div className="empty-state">
-        <span className="empty-icon">
-          <Package size={28} />
-        </span>
-        <h3>{t('No parcels here yet.')}</h3>
-        <p>{t('Your next delivery story starts here.')}</p>
-      </div>
-    );
   return (
     <div className="parcel-list">
       <div className="parcel-table-head">
@@ -94,6 +98,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
         <button
           className="parcel-row"
           key={s.id}
+          data-parcel-id={s.id}
           onClick={() => onOpen(s.id)}
           aria-label={t('View parcel {tracking}', { tracking: s.trackingNumber })}
         >
