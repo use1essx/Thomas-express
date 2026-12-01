@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Copy,
   Eye,
   MapPin,
   Package,
@@ -22,43 +23,60 @@ const nextLabels = {
   to_pickup_point: 'Send to pickup point',
   ready_for_pickup: 'Mark ready for pickup',
 };
+const waitingMessages = {
+  pending_collection: 'Wait for the courier to collect the parcel.',
+  collected: 'Wait for the parcel to start its journey.',
+  to_pickup_point: 'Wait until the parcel is ready for pickup.',
+};
 
-export default function ParcelDetail({ id, user, onChanged }) {
+export default function ParcelDetail({ id, user, initialShipment = null, onChanged }) {
   const { t, placeName, dateTime } = useLanguage();
-  const [shipment, setShipment] = useState(null);
+  const [shipment, setShipment] = useState(initialShipment);
+  const [createdTracking] = useState(initialShipment?.trackingNumber);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
-  const [courier, setCourier] = useState('');
+  const [courier, setCourier] = useState(initialShipment?.courier ?? '');
   const [code, setCode] = useState('');
   const [receipt, setReceipt] = useState(null);
+  const [receiptError, setReceiptError] = useState('');
+  const [copyResult, setCopyResult] = useState('');
+  const [requests] = useState(() => new AbortController());
+  const { signal } = requests;
   useEffect(() => {
-    let active = true;
-    setShipment(null);
-    setReceipt(null);
-    setError('');
-    setSuccess('');
-    api(`/shipments/${id}`)
+    api(`/shipments/${id}`, { signal })
       .then(({ shipment: s }) => {
-        if (active) {
+        if (!signal.aborted) {
           setShipment(s);
           setCourier(s.courier ?? '');
         }
       })
       .catch((err) => {
-        if (active) setError(err.message);
+        if (!signal.aborted) setError(err.message);
       });
-    return () => {
-      active = false;
-    };
-  }, [id]);
+    return () => requests.abort();
+  }, [id, requests, signal]);
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(
+      () => {
+        setReceipt(null);
+        setReceiptError('No active code. If the parcel is ready, ask the operator to reissue it.');
+      },
+      Math.max(0, Date.parse(receipt.expiresAt) - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+
   async function refresh() {
     setBusy(true);
     setError('');
     setReceipt(null);
+    setReceiptError('');
     setSuccess('');
     try {
-      setShipment((await api(`/shipments/${id}`)).shipment);
+      setShipment((await api(`/shipments/${id}`, { signal })).shipment);
+      if (signal.aborted) return;
       onChanged();
     } catch (err) {
       setError(err.message);
@@ -71,7 +89,8 @@ export default function ParcelDetail({ id, user, onChanged }) {
     setError('');
     setSuccess('');
     try {
-      const result = await api(`/shipments/${id}${path}`, { method, body });
+      const result = await api(`/shipments/${id}${path}`, { method, body, signal });
+      if (signal.aborted) return;
       setShipment(result.shipment);
       setReceipt(null);
       setCode('');
@@ -85,20 +104,34 @@ export default function ParcelDetail({ id, user, onChanged }) {
   }
   async function reveal() {
     setBusy(true);
-    setError('');
+    setReceiptError('');
     try {
-      setReceipt(await api(`/shipments/${id}/receipt`));
+      setReceipt(await api(`/shipments/${id}/receipt`, { signal }));
     } catch (err) {
-      setError(err.message);
+      setReceiptError(err.message);
     } finally {
       setBusy(false);
+    }
+  }
+  async function copyTracking() {
+    try {
+      await navigator.clipboard.writeText(shipment.trackingNumber);
+      setCopyResult('copied');
+    } catch {
+      setCopyResult('failed');
     }
   }
   if (!shipment)
     return error ? (
       <div className="error-banner" role="alert">
         {t(error)}
-        <button className="text-button" onClick={() => navigate('/')}>
+        <button className="text-button" onClick={refresh} disabled={busy}>
+          {t('Try again')}
+        </button>
+        <button
+          className="text-button"
+          onClick={() => navigate(user.isOperator ? '/operations' : '/')}
+        >
           {t('Back to parcels')}
         </button>
       </div>
@@ -109,18 +142,34 @@ export default function ParcelDetail({ id, user, onChanged }) {
     route = flows[s.mode],
     step = route.indexOf(s.status),
     next = route[step + 1];
+  const ready = isReady(s.status);
+  const canReveal = s.receiverId === user.id && ready;
+  const method = t(s.mode === 'pickup' ? 'Pickup point' : 'Door to door');
+  let nextAction = waitingMessages[s.status] ?? 'Handover complete.';
+  if (ready && s.mode === 'pickup')
+    nextAction = canReveal
+      ? 'Show your code at the pickup point.'
+      : 'Waiting for the receiver to collect the parcel.';
+  if (ready && s.mode === 'doorstep')
+    nextAction = canReveal
+      ? 'Show your code to the courier.'
+      : 'Waiting for the courier to hand over the parcel.';
   return (
-    <>
+    <div className="parcel-detail">
       <button className="back-link" onClick={() => navigate(user.isOperator ? '/operations' : '/')}>
         <ArrowLeft size={16} /> {t('Back to parcels')}
       </button>
       <div className="page-heading detail-heading">
         <div>
-          <span className="section-kicker">{t('EVERY STEP, IN SIGHT')}</span>
           <h1>{t('Parcel details')}</h1>
-          <p className="tracking-heading" data-testid="tracking-number">
-            {s.trackingNumber}
-          </p>
+          <div className="tracking-actions">
+            <p className="tracking-heading" data-testid="tracking-number">
+              {s.trackingNumber}
+            </p>
+            <button className="button outline copy-tracking" onClick={copyTracking}>
+              <Copy size={16} aria-hidden="true" /> {t('Copy tracking number')}
+            </button>
+          </div>
         </div>
         <div className="detail-heading-actions">
           <Status status={s.status} detail />
@@ -134,6 +183,23 @@ export default function ParcelDetail({ id, user, onChanged }) {
           </button>
         </div>
       </div>
+      <div className="detail-next">
+        <span>{method}</span>
+        <p>{t(nextAction)}</p>
+      </div>
+      <div role="status" className="copy-status">
+        {copyResult === 'copied' && t('Tracking number copied.')}
+      </div>
+      {copyResult === 'failed' && (
+        <div className="error-banner" role="alert">
+          {t('Could not copy. Select and copy the tracking number.')}
+        </div>
+      )}
+      {createdTracking && (
+        <div className="success-banner" role="status">
+          {t('Shipment created. Tracking number {tracking}.', { tracking: createdTracking })}
+        </div>
+      )}
       {error && (
         <div className="error-banner" role="alert">
           {t(error)}
@@ -144,14 +210,45 @@ export default function ParcelDetail({ id, user, onChanged }) {
           {t(success)}
         </div>
       )}
+      {canReveal && (
+        <section className="receipt-panel" aria-labelledby="receipt-heading">
+          <ShieldCheck size={25} aria-hidden="true" />
+          <div>
+            <h2 id="receipt-heading">
+              {t(s.mode === 'pickup' ? 'Your pickup code' : 'Your delivery code')}
+            </h2>
+            {receipt ? (
+              <div role="status">
+                <div className="receipt-code" data-testid="receipt-code">
+                  {receipt.code}
+                </div>
+                <small>
+                  {t('Valid until {date} · Hong Kong time', { date: dateTime(receipt.expiresAt) })}
+                </small>
+              </div>
+            ) : (
+              <button className="button dark" onClick={reveal} disabled={busy}>
+                <Eye size={16} aria-hidden="true" /> {t('Reveal code')}
+              </button>
+            )}
+            {receiptError && (
+              <p className="receipt-error" role="alert">
+                {t(receiptError)}
+              </p>
+            )}
+            <p>
+              {t(
+                'Codes expire 24 hours after issue. If yours expires or is locked, contact the demo operator with your tracking number to request a new code.',
+              )}
+            </p>
+          </div>
+        </section>
+      )}
       <div className="detail-grid">
         <div className="detail-main">
           <section className="panel route-panel">
             <div className="panel-heading">
               <h2>{t('The journey')}</h2>
-              <span className="subtle-tag">
-                {t(s.mode === 'pickup' ? 'PICKUP POINT' : 'DOOR TO DOOR')}
-              </span>
             </div>
             <RouteMap shipment={s} />
             <div className="journey-stops">
@@ -210,32 +307,6 @@ export default function ParcelDetail({ id, user, onChanged }) {
               </div>
             </div>
           </section>
-          {s.receiverId === user.id && isReady(s.status) && (
-            <section className="receipt-panel">
-              <ShieldCheck size={27} />
-              <div>
-                <span className="section-kicker">{t('A SAFE HANDOVER')}</span>
-                <h2>{t(s.mode === 'pickup' ? 'Your pickup code' : 'Your delivery code')}</h2>
-                <p>{t('Share this code with the person handing over your parcel.')}</p>
-                {receipt ? (
-                  <>
-                    <div className="receipt-code" data-testid="receipt-code">
-                      {receipt.code}
-                    </div>
-                    <small>
-                      {t('Valid until {date} · Hong Kong time', {
-                        date: dateTime(receipt.expiresAt),
-                      })}
-                    </small>
-                  </>
-                ) : (
-                  <button className="button dark" onClick={reveal} disabled={busy}>
-                    <Eye size={16} /> {t('Reveal code')}
-                  </button>
-                )}
-              </div>
-            </section>
-          )}
         </div>
         <aside className="detail-aside">
           <section className="panel timeline-panel">
@@ -270,16 +341,6 @@ export default function ParcelDetail({ id, user, onChanged }) {
                 </li>
               ))}
             </ol>
-            {!isComplete(s.status) && (
-              <div className="timeline-next">
-                <span className="timeline-next-dot" />
-                <span>
-                  {t('Up next')}
-                  <br />
-                  <strong>{t(statuses[next])}</strong>
-                </span>
-              </div>
-            )}
             <p className="time-note">{t('All times shown in Hong Kong time.')}</p>
           </section>
           {user.isOperator && (
@@ -321,7 +382,7 @@ export default function ParcelDetail({ id, user, onChanged }) {
                   <ArrowRight size={16} />
                 </button>
               )}
-              {isReady(s.status) && (
+              {ready && (
                 <>
                   <form
                     onSubmit={(e) => {
@@ -376,6 +437,6 @@ export default function ParcelDetail({ id, user, onChanged }) {
           )}
         </aside>
       </div>
-    </>
+    </div>
   );
 }

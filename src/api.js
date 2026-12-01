@@ -10,13 +10,18 @@ export async function api(path, options = {}) {
   } catch {
     throw new Error('Cannot connect. Check your connection and try again.');
   }
-  const body = response.status === 204 ? {} : await response.json();
-  if (!response.ok) {
-    if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me')
-      window.dispatchEvent(new Event('session-expired'));
-    throw Object.assign(new Error(body.error ?? 'Something went wrong. Please try again.'), {
+  if (
+    response.status === 401 &&
+    path !== '/auth/login' &&
+    path !== '/auth/me' &&
+    !options.signal?.aborted
+  )
+    window.dispatchEvent(new Event('session-expired'));
+  const body = response.status === 204 ? {} : await response.json().catch(() => null);
+  if (!response.ok || !body) {
+    throw Object.assign(new Error(body?.error ?? 'Something went wrong. Please try again.'), {
       status: response.status,
-      fields: body.fields,
+      fields: body?.fields,
     });
   }
   return body;

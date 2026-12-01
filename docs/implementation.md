@@ -11,11 +11,11 @@ flowchart LR
   Customer[Sender / Receiver] --> React[React web app]
   Operator[Demo operator] --> React
   React -->|same-origin API| API[Express]
-  API --> Mongo[(Local MongoDB)]
+  API --> Mongo[(MongoDB)]
   React --> SVG[Local SVG schematic]
 ```
 
-There are no map tiles, external fonts, cloud databases or delivery-service integrations. Development MongoDB uses a downloaded binary, WiredTiger and `.data/mongodb`; tests use independent temporary databases. The database launcher refuses an occupied configured port rather than silently changing ports. Writes use `j: true` so acknowledged records survive abrupt Windows process termination.
+Local development MongoDB uses a downloaded binary, WiredTiger and `.data/mongodb`. Atlas is an opt-in connection through the same driver and server-only environment variables. Writes use `j: true` and honor the URI's write concern, including Atlas's `w=majority`. Tests use independent temporary MongoDB databases. See the [Atlas setup in README](../README.md#optional-mongodb-atlas--選用-atlas).
 
 ## Identity and boundaries
 
@@ -42,6 +42,8 @@ Users and sessions are separate collections. Each shipment embeds its status eve
 
 Creation accepts names/address/description of 1–180 trimmed characters, exactly eight phone digits and numeric weight in `(0, 30]` kg. The Sender account comes from the authenticated session, not request input. The Receiver must be a seeded Customer account. The form selects a synthetic pickup/destination district; those district coordinates feed the illustrative map, not geocoding of street addresses. Pickup delivery selects one of three fixed points.
 
+An optional `Idempotency-Key` header scopes a creation request to the authenticated sender. A partial unique index on the sender and the stored key protects simultaneous retries and supports older parcels that have no key. The original shipment and a fingerprint of the normalized request are written in the same document. A matching retry returns HTTP 201 with the existing shipment and its original tracking number, while reused keys with different shipment details return HTTP 409. The UI keeps the key for matching draft details in memory. Clients can omit the header to continue using ordinary creation.
+
 | Mode | Machine states, in order |
 | --- | --- |
 | Doorstep | `pending_collection` → `collected` → `out_for_delivery` → `delivered` |
@@ -67,11 +69,11 @@ All paths below start with `/api`. Successful responses are JSON except logout (
 
 | Method / path | Purpose and access |
 | --- | --- |
-| GET `/health` | Database ping; no login |
-| POST `/auth/login`, POST `/auth/logout`, GET `/auth/me` | Login/session lifecycle; me requires login |
+| GET `/health` | Database ping and configured `databaseName`; no login |
+| POST `/auth/login`, POST `/auth/logout`, GET `/auth/me` | Login and me return `{ user, expiresAt }`. The frontend uses the session deadline to clear the in-memory draft. Logout returns 204. |
 | GET `/contacts` | Safe demo Customer account names for receiver selection; login |
 | GET `/pickup-points` | Synthetic points and district locations; login |
-| POST `/shipments` | Create a shipment as the current Sender; login |
+| POST `/shipments` | Create or retry a shipment as the current Sender; login. Optional `Idempotency-Key` accepts 1–128 characters from `A–Z a–z 0–9 . _ ~ -`. |
 | GET `/shipments?view=all\|sent\|received` | Account-related parcel list; login |
 | GET `/shipments/:id` | Account-related parcel detail, or operator |
 | GET `/operations/shipments` | Demo operator's delivery queue |

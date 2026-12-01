@@ -1,12 +1,19 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { flows, isReady, locations, pickupPoints } from '../shared/catalog.js';
+import { shipmentRequest } from '../shared/shipment-request.js';
 import { codeHash, newReceipt, revealReceipt } from './security.js';
 import { requireOperator } from './auth.js';
 import { fail } from './errors.js';
 
-const publicShipment = ({ _id, receipt: _receipt, version: _version, ...s }) => ({
+const publicShipment = ({
+  _id,
+  receipt: _receipt,
+  version: _version,
+  creationRequest: _request,
+  ...s
+}) => ({
   id: _id.toString(),
   ...s,
 });
@@ -127,22 +134,50 @@ export function shipmentRoutes(db, secret) {
     });
   });
   router.post('/shipments', async (req, res) => {
+    const key = req.get('Idempotency-Key');
+    if (key !== undefined && !/^[A-Za-z0-9._~-]{1,128}$/.test(key))
+      fail(400, 'Use a valid shipment submission key.');
+    const senderId = req.user.id;
+    const match = key ? { senderId, 'creationRequest.key': key } : null;
+    const fingerprint = key
+      ? createHash('sha256')
+          .update(JSON.stringify(shipmentRequest(req.body ?? {})))
+          .digest('hex')
+      : null;
+    const respond = (shipment) => {
+      if (match && shipment.creationRequest.fingerprint !== fingerprint)
+        fail(409, 'This submission key was already used for different shipment details.');
+      return res.status(201).json({ shipment: publicShipment(shipment) });
+    };
+    if (match) {
+      const existing = await shipments.findOne(match);
+      if (existing) return respond(existing);
+    }
     const data = await shipmentInput(req.body, db);
     const status = 'pending_collection';
     const s = {
       ...data,
       _id: new ObjectId(),
       trackingNumber: `TE${randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`,
-      senderId: req.user.id,
+      senderId,
       status,
       courier: null,
       createdAt: new Date(),
       completedAt: null,
       version: 0,
       events: [event(req, status, 'created', 'Shipment created')],
+      ...(match ? { creationRequest: { key, fingerprint } } : {}),
     };
-    await shipments.insertOne(s);
-    res.status(201).json({ shipment: publicShipment(s) });
+    try {
+      await shipments.insertOne(s);
+    } catch (err) {
+      if (match && err.code === 11000) {
+        const existing = await shipments.findOne(match);
+        if (existing) return respond(existing);
+      }
+      throw err;
+    }
+    return respond(s);
   });
   router.get('/shipments/:id', async (req, res) =>
     res.json({ shipment: publicShipment(await get(req)) }),

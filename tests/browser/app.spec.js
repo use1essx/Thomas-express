@@ -5,7 +5,7 @@ async function login(page, username = 'alice') {
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill('ParcelDemo!24');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your parcels, in good hands.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your parcels' })).toBeVisible();
 }
 async function logout(page) {
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -22,9 +22,9 @@ test('login, persisted session and logout work in the browser', async ({ page })
   await expect(page.getByRole('alert')).toContainText('incorrect');
   await page.getByLabel('Password', { exact: true }).fill('ParcelDemo!24');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your parcels, in good hands.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your parcels' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Your parcels, in good hands.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your parcels' })).toBeVisible();
   await logout(page);
   expect(errors).toEqual([]);
 });
@@ -32,7 +32,7 @@ test('login, persisted session and logout work in the browser', async ({ page })
 test('sender creates a parcel and receiver can see it in received parcels', async ({ page }) => {
   await login(page);
   await page.getByRole('button', { name: 'Create shipment', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Send something good.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create shipment' })).toBeVisible();
   await page.getByLabel('Sender name').fill('Alice Demo');
   await page.getByLabel('Sender phone').fill('20000001');
   await page.getByLabel('Pickup address').fill('DEMO 10 Prototype Lane, Kwun Tong');
@@ -85,7 +85,7 @@ test('mobile layout, search, empty state, map and browser back work', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page);
   await page.getByLabel('Search parcels').fill('does-not-exist');
-  await expect(page.getByText('No parcels here yet.')).toBeVisible();
+  await expect(page.getByText('No matching parcels')).toBeVisible();
   await page.getByLabel('Search parcels').fill('TEDEMO000001');
   await page.getByRole('button', { name: 'View parcel TEDEMO000001' }).click();
   await expect(page.getByRole('img', { name: /Schematic route/ })).toBeVisible();
@@ -94,7 +94,7 @@ test('mobile layout, search, empty state, map and browser back work', async ({ p
     true,
   );
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Your parcels, in good hands.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your parcels' })).toBeVisible();
   await page.screenshot({ path: 'test-results/mobile-dashboard.png', fullPage: true });
 });
 

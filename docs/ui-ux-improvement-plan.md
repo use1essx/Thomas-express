@@ -2,9 +2,9 @@
 
 **整理日期：**2026-10-30（香港時間）；檢查及討論跨 10 月 29–30 日進行。
 
-**發佈補註：**用戶其後明確授權將現有 App、規劃及文件清理一併推送 GitHub 並整合 main。以下「本次／本機」描述原規劃階段；實際發佈進度見 progress.md／MEMORY.md。UI/UX 改善仍未實作，未來 push 仍須另外取得明確指示。
+**發佈補註：**用戶其後明確授權將當時嘅 App、規劃及文件清理一併推送 GitHub 並整合 main。以下「本次／本機」描述原規劃階段。未來 push 仍須另外取得明確指示。
 
-**狀態：**本機規劃草案，尚未實作 UI 改動。用戶已確認保留品牌、改善易讀性／流程／手機版，第一輪優先 Customer 寄件及收件。全組確認與獨立 review 仍未完成。
+**本機分支狀態：**Customer 寄件、總覽及收件詳情已按本文件實作於 `feature/phase1-customer-workflows`。實際驗證結果及餘下工作見 [progress.md](../progress.md) 同 [MEMORY.md](../MEMORY.md)。以下保留原規劃同量度，供對照。
 
 **工作方式：**只在本機規劃及檢查；除非用戶明確要求 push，否則不 git push、不開或更新 remote PR。本次沒有改動 application source、Backend 或資料庫 schema。
 

@@ -10,6 +10,7 @@ try {
   const port = Number(process.env.PORT ?? 3001);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error('PORT must be an integer from 1 to 65535.');
+  const secret = await loadSecret();
   const connection = await connectDatabase();
   client = connection.client;
   const db = connection.db;
@@ -21,7 +22,7 @@ try {
     .map((s) => s.trim());
   const app = createApp({
     db,
-    secret: await loadSecret(),
+    secret,
     origins,
     secureCookie: process.env.SECURE_COOKIE === 'true',
   });
@@ -47,8 +48,8 @@ try {
   process.on('SIGTERM', close);
 } catch (err) {
   await client?.close();
-  console.error(
-    `Cannot start Thomas Express: ${err.message}\nStart MongoDB with npm run db, then retry.`,
-  );
+  console.error(`Cannot start Thomas Express: ${err.message}`);
+  if (err.cause)
+    console.error('Check the configured database connection. For local MongoDB, run npm run db.');
   process.exitCode = 1;
 }

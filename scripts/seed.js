@@ -147,9 +147,10 @@ export async function seedDatabase(db, secret) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let client;
   try {
+    const secret = await loadSecret();
     const connection = await connectDatabase();
     client = connection.client;
-    await seedDatabase(connection.db, await loadSecret());
+    await seedDatabase(connection.db, secret);
     console.log('Synthetic demo data ready. Existing records are preserved.');
     console.log(`Demo usernames: alice, bob, charlie, operator\nDemo password: ${demoPassword}`);
   } catch (err) {

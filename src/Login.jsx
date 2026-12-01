@@ -16,7 +16,7 @@ export default function Login({ onLogin }) {
     setError('');
     setBusy(true);
     try {
-      onLogin((await api('/auth/login', { method: 'POST', body: { username, password } })).user);
+      onLogin(await api('/auth/login', { method: 'POST', body: { username, password } }));
     } catch (err) {
       setError(err.message);
     } finally {

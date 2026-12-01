@@ -43,12 +43,13 @@ export function authentication(db, secureCookie = false) {
       const oldToken = parseCookie(req.headers.cookie ?? '')[sessionName];
       if (oldToken) await sessions.deleteOne({ _id: tokenHash(oldToken) });
       const token = randomBytes(32).toString('hex');
+      const expiresAt = new Date(Date.now() + cookieOptions.maxAge * 1000);
       await sessions.insertOne({
         _id: tokenHash(token),
         userId: user._id,
-        expiresAt: new Date(Date.now() + cookieOptions.maxAge * 1000),
+        expiresAt,
       });
-      res.set('Set-Cookie', cookie(token)).json({ user: publicUser(user) });
+      res.set('Set-Cookie', cookie(token)).json({ user: publicUser(user), expiresAt });
     },
     async requireUser(req, _res, next) {
       const token = parseCookie(req.headers.cookie ?? '')[sessionName];
@@ -58,6 +59,7 @@ export function authentication(db, secureCookie = false) {
       const user = session && (await db.collection('users').findOne({ _id: session.userId }));
       if (!user) fail(401, 'Please log in to continue.');
       req.user = publicUser(user);
+      req.sessionExpiresAt = session.expiresAt;
       next();
     },
     async logout(req, res) {
