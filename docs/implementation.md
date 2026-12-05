@@ -12,7 +12,7 @@ flowchart LR
   Operator[Demo operator] --> React
   React -->|same-origin API| API[Express]
   API --> Mongo[(MongoDB)]
-  React --> SVG[Local SVG schematic]
+  React -->|district names| Maps[Google Maps embed]
 ```
 
 Local development MongoDB uses a downloaded binary, WiredTiger and `.data/mongodb`. Atlas is an opt-in connection through the same driver and server-only environment variables. Writes use `j: true` and honor the URI's write concern, including Atlas's `w=majority`. Tests use independent temporary MongoDB databases. See the [Atlas setup in README](../README.md#optional-mongodb-atlas--選用-atlas).
@@ -40,7 +40,7 @@ Date formatting uses the selected locale and the Asia/Hong_Kong time zone. Custo
 
 Users and sessions are separate collections. Each shipment embeds its status events and receipt metadata, allowing atomic updates of a shipment's current state and history. A unique index enforces tracking number uniqueness; senderId/receiverId indexes support customer lookup.
 
-Creation accepts names/address/description of 1–180 trimmed characters, exactly eight phone digits and numeric weight in `(0, 30]` kg. The Sender account comes from the authenticated session, not request input. The Receiver must be a seeded Customer account. The form selects a synthetic pickup/destination district; those district coordinates feed the illustrative map, not geocoding of street addresses. Pickup delivery selects one of three fixed points.
+Creation accepts names/address/description of 1–180 trimmed characters, exactly eight phone digits and numeric weight in `(0, 30]` kg. The Sender account comes from the authenticated session, not request input. The Receiver must be a seeded Customer account. The form selects a synthetic pickup/destination district; the map uses the selected Hong Kong district names. Pickup delivery selects one of three fixed points.
 
 An optional `Idempotency-Key` header scopes a creation request to the authenticated sender. A partial unique index on the sender and the stored key protects simultaneous retries and supports older parcels that have no key. The original shipment and a fingerprint of the normalized request are written in the same document. A matching retry returns HTTP 201 with the existing shipment and its original tracking number, while reused keys with different shipment details return HTTP 409. The UI keeps the key for matching draft details in memory. Clients can omit the header to continue using ordinary creation.
 
@@ -51,7 +51,7 @@ An optional `Idempotency-Key` header scopes a creation request to the authentica
 
 Courier assignment is an audited operation available before collection. Collection requires an assignment. Final states cannot be set by the transition endpoint: code verification is mandatory. Conditional writes compare current status/version; rejected or racing transitions do not create duplicate events. Every event includes actor ID, display name and UTC time. UI dates use Asia/Hong_Kong.
 
-The SVG uses five district positions and a curved schematic route. The marker's progress is derived from status, never a Courier GPS measurement. Screens label the route “Illustrative route · not live GPS”. Data refresh is manual; there is no live polling or route optimization.
+The journey embeds a public Google Maps driving-directions view of the two catalogued Hong Kong districts. For a same-district delivery it embeds a place map. The public embed and full-size Maps link use only the district names. Street addresses, account and parcel identifiers, and receipt codes stay out of both URLs. The app needs no Google API key. The embedded map requires access to Google, while parcel details and the event timeline load independently. The sign-in illustration is static.
 
 ## Receipt code lifecycle
 

@@ -1,5 +1,5 @@
 import { ArrowUpRight, MapPin } from 'lucide-react';
-import { flows, locations } from '../shared/catalog.js';
+import { locations } from '../shared/catalog.js';
 import { useLanguage } from './Language.jsx';
 
 const project = ({ lat, lng }) => [
@@ -7,22 +7,18 @@ const project = ({ lat, lng }) => [
   340 - ((lat - 22.25) / 0.16) * 300,
 ];
 
-export default function RouteMap({ shipment, compact = false }) {
+export default function RouteMap() {
   const { t: label, placeName } = useLanguage();
-  const origin = shipment?.origin ?? locations[0];
-  const destination = shipment?.destination ?? locations[1];
+  const [origin, destination] = locations;
   const [x1, y1] = project(origin),
     [x2, y2] = project(destination);
   const midX = (x1 + x2) / 2,
     midY = Math.min(y1, y2) - 45;
-  const progress = shipment
-    ? flows[shipment.mode].indexOf(shipment.status) / (flows[shipment.mode].length - 1)
-    : 0.45;
-  const t = progress,
+  const t = 0.45,
     px = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * midX + t ** 2 * x2,
     py = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * midY + t ** 2 * y2;
   return (
-    <div className={`route-map ${compact ? 'compact-map' : ''}`}>
+    <div className="route-map compact-map">
       <div className="map-label">
         <span className="live-dot" /> {label('HONG KONG')}{' '}
         <span className="map-label-divider">/</span> {label('LOCAL NETWORK')}

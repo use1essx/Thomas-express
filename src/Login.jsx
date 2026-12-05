@@ -42,7 +42,7 @@ export default function Login({ onLogin }) {
             )}
           </p>
           <div className="login-map">
-            <RouteMap compact />
+            <RouteMap />
           </div>
           <div className="login-promises">
             <span>

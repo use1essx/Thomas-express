@@ -115,6 +115,14 @@ export default {
   'Confirm shipment': '確認寄件',
   'EVERY STEP, IN SIGHT': '配送進度，一目了然',
   'Refresh parcel': '更新包裹進度',
+  'Google Maps driving route from {origin} to {destination}':
+    'Google 地圖：由{origin}前往{destination}的駕駛路線',
+  'Google Maps district map of {district}': 'Google 地圖：{district}地區地圖',
+  'Suggested drive between districts. Track parcel progress in the timeline.':
+    '地圖顯示兩區之間的建議行車路線。包裹進度可於運送時間線查看。',
+  'Both stops are in the same district.': '寄件及收件地點位於同一區。',
+  'District information is unavailable for this parcel.': '未能取得此包裹的地區資料。',
+  'Open in Google Maps': '在 Google 地圖開啟',
   'The journey': '配送路線',
   'PICKUP POINT': '自提點取件',
   'DOOR TO DOOR': '上門交收',

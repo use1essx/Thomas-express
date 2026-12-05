@@ -16,7 +16,7 @@ Thomas Express 係一個用模擬資料運作嘅香港本地包裹配送管理�
 
 - **Shipment drafts.** The form keeps entered details while the customer moves around the app or changes language. Retrying the same submission after a lost response recovers the original tracking number.
 - **Parcel overview.** Customers can search, filter and refresh their sent and received parcels. Returning from parcel details restores the list position and focuses the original row when available.
-- **Parcel details.** Customers can copy the tracking number, see the next step and view a timeline with timestamps and the person who recorded each event. An SVG map shows the approximate route between districts.
+- **Parcel details.** Customers can copy the tracking number, see the next step and view a timeline with timestamps and the person who recorded each event. The journey embeds Google Maps on mobile and desktop. It shows a suggested drive between the two Hong Kong districts, or the district map when both stops are in the same district. Select **Open in Google Maps** for a full-size view.
 - **Bilingual interface.** English and Traditional Chinese (Hong Kong) are available on desktop and mobile. The app displays times in Hong Kong time.
 
 ## How a delivery works
@@ -89,7 +89,7 @@ Open [http://localhost:3011/](http://localhost:3011/). Check [`/api/health`](htt
 
 | Layer | Technology and responsibility |
 | --- | --- |
-| **Frontend** | React and Vite provide the Customer and Operator screens, bilingual interface and SVG route map. |
+| **Frontend** | React and Vite provide the Customer and Operator screens, bilingual interface and embedded Google Maps journey. |
 | **Backend** | Express handles sessions, shipment validation, role checks, delivery events and receipt-code verification. |
 | **Database** | MongoDB stores accounts, sessions and shipments, including each shipment's tracking history. |
 

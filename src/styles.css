@@ -1218,9 +1218,36 @@ small {
   flex-direction: column;
   gap: 22px;
 }
-.route-panel .route-map > svg {
-  min-height: 240px;
-  max-height: 340px;
+.journey-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 42vh, 440px);
+  border: 0;
+  background: var(--sage);
+}
+.journey-map-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.journey-map-caption p,
+.journey-map-note {
+  color: var(--secondary-ink);
+  font-size: var(--label-type);
+}
+.journey-map-caption p {
+  flex: 1 1 13rem;
+}
+.journey-map-caption a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.journey-map-note {
+  padding: var(--space-4);
 }
 .journey-stops {
   padding: 23px;
@@ -1923,9 +1950,7 @@ html[lang='zh-HK'] .section-kicker {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .shipments-panel .status,
-.parcel-detail .status,
-.parcel-detail .map-route-tag,
-.parcel-detail .map-disclaimer {
+.parcel-detail .status {
   font-size: var(--metadata-type);
 }
 .status-neutral {

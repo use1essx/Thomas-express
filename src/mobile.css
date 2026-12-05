@@ -398,18 +398,6 @@
   .journey-stops > svg {
     display: none;
   }
-  .parcel-detail .map-label,
-  .parcel-detail .map-district {
-    display: none;
-  }
-  .parcel-detail .map-route-tag,
-  .parcel-detail .map-disclaimer {
-    position: static;
-    margin-inline: 8px;
-  }
-  .parcel-detail .map-route-tag > span {
-    flex-wrap: wrap;
-  }
   .info-grid {
     padding: 0 16px 16px;
     gap: 16px;

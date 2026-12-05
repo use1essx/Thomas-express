@@ -6,6 +6,8 @@ The local mobile UI branch `feature/mobile-workspace` starts at `origin/main` (`
 
 Customer navigation now stays within thumb reach. Parcel rows show the route and status, and the operator's next action precedes the delivery timeline. At 390 × 844 the first customer parcel moved from y=563 to 405 CSS px and Confirm handover from y=2220 to 478 CSS px. The production build, 37 Node checks and 18 Chromium cases passed. English and zh-HK layouts were also checked at widths from 320 to 1440 CSS px. Physical-device Safari and teammate review are pending.
 
+The user also requested Google Maps on both phone and desktop. A live check on the 390 × 844 and 1280 × 900 previews showed Google road tiles and a Kwun Tong to Central route for TEDEMO000001. The recording can show this suggested route alongside the event timeline. Review remains local pending explicit push approval.
+
 ## Root causes
 
 - MongoDB restart lost recent data on Windows because standalone process stop is forced; official driver now requires acknowledged journal writes (j: true). Actual restart test passes.
@@ -27,7 +29,7 @@ Customer navigation now stays within thumb reach. Parcel rows show the route and
 - Opaque eight-hour cookie sessions with hashed tokens in MongoDB and salted scrypt passwords; JSON/custom-header/origin write checks. Synthetic accounts and fixed operator flag rather than full RBAC.
 - Receiver-only six-digit code, 24-hour expiry, five wrong attempts lock, explicit operator reissue; encrypted locally and atomically consumed.
 - Embedded audit events; courier assignment before collection; two distinct delivery branches.
-- SVG district-level schematic, no external maps/cloud API. Synthetic data only.
+- The shared parcel-detail journey embeds Google Maps driving directions using the two public district names. Same-district deliveries show a place map. The map requires internet access and no app API key. Shipment progress still comes from the recorded timeline.
 - Never spawn subagents for this repository without explicit user delegation.
 - Customer and operator are two uses within one React app, not separate apps. Language choice is browser-local, default en-HK, optional zh-HK; it preserves the current session/form and leaves data/API machine values unchanged. No translation service or added dependency.
 - Customer overview keeps only the account ID, filter and user-entered query in tab session storage. Drafts, list/detail responses and revealed codes stay in React memory. The initial successful list fetch sets its Hong Kong update time, and each successful refresh replaces it.

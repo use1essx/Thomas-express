@@ -14,7 +14,7 @@ import {
 import { flows, isComplete, isReady, statuses } from '../shared/catalog.js';
 import { api, navigate } from './api.js';
 import { Busy, Field, Status } from './components.jsx';
-import RouteMap from './RouteMap.jsx';
+import JourneyMap from './JourneyMap.jsx';
 import { useLanguage } from './Language.jsx';
 
 const nextLabels = {
@@ -379,7 +379,7 @@ export default function ParcelDetail({ id, user, backRoute, initialShipment = nu
             <div className="panel-heading">
               <h2>{t('The journey')}</h2>
             </div>
-            <RouteMap shipment={s} />
+            <JourneyMap origin={s.origin} destination={s.destination} />
             <div className="journey-stops">
               <div>
                 <span className="stop-dot origin-dot" />
