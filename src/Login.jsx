@@ -31,11 +31,11 @@ export default function Login({ onLogin }) {
           <span className="eyebrow">
             <span className="live-dot" /> {t('A LITTLE CLOSER, EVERY DELIVERY')}
           </span>
-          <h1>
+          <p className="story-title">
             {t('Across the city.')}
             <br />
             {t('Closer to')} <em>{t('you.')}</em>
-          </h1>
+          </p>
           <p>
             {t(
               'From a thoughtful little gift to your everyday essentials. We connect people, one parcel at a time.',
@@ -64,7 +64,7 @@ export default function Login({ onLogin }) {
         </div>
         <div className="login-form-wrap">
           <span className="section-kicker">{t('YOUR NEIGHBOURHOOD PARCEL SERVICE')}</span>
-          <h2>{t('Welcome back.')}</h2>
+          <h1>{t('Welcome back.')}</h1>
           <p className="muted">{t('Sign in to follow your next delivery.')}</p>
           <form onSubmit={submit} className="login-form">
             <Field

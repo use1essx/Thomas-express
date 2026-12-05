@@ -49,7 +49,10 @@ export function LanguageSelector() {
   const { locale, setLocale, t } = useLanguage();
   return (
     <label className="language-selector">
-      <Languages size={15} aria-hidden="true" />
+      <Languages size={17} aria-hidden="true" />
+      <span className="compact-locale" aria-hidden="true">
+        {locale === 'zh-HK' ? '繁中' : 'EN'}
+      </span>
       <select
         aria-label={t('Language')}
         data-testid="language-selector"

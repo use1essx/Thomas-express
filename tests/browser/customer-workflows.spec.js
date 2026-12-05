@@ -189,6 +189,7 @@ test('pickup counts and receipt code follow the logged-in receiver, with clipboa
   page,
   context,
   playwright,
+  baseURL,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -199,7 +200,7 @@ test('pickup counts and receipt code follow the logged-in receiver, with clipboa
   });
   expect(result.status()).toBe(201);
   const { shipment: parcel } = await result.json();
-  const operator = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:3101' });
+  const operator = await playwright.request.newContext({ baseURL });
   try {
     expect(
       (

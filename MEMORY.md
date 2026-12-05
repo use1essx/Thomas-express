@@ -2,7 +2,9 @@
 
 ## Status
 
-The Phase 1 release is prepared on `feature/phase1-customer-workflows` from the published baseline `abd1226`. The release includes Customer workflows, request retry protection, browser history restoration and Atlas opt-in. At pre-publication verification, 37 local checks, 17 isolated Chromium cases, the production build, formatting and diff checks passed. The demo at `http://localhost:3011/` uses Atlas `thomas_express_demo`, with four standard accounts and fixtures and verified handovers through both modes. Independent teammate review, second-member setup reproduction and team confirmation remain outstanding.
+The local mobile UI branch `feature/mobile-workspace` starts at `origin/main` (`03655be`). The user requested a separate PR and will authorize the push after reviewing. The mobile checkout uses locally seeded synthetic data. The earlier Phase 1 and Atlas verification records are in progress.md.
+
+Customer navigation now stays within thumb reach. Parcel rows show the route and status, and the operator's next action precedes the delivery timeline. At 390 × 844 the first customer parcel moved from y=563 to 405 CSS px and Confirm handover from y=2220 to 478 CSS px. The production build, 37 Node checks and 18 Chromium cases passed. English and zh-HK layouts were also checked at widths from 320 to 1440 CSS px. Physical-device Safari and teammate review are pending.
 
 ## Root causes
 
@@ -34,6 +36,6 @@ The Phase 1 release is prepared on `feature/phase1-customer-workflows` from the 
 
 ## Next steps
 
-Record at `http://localhost:3011/` using the standard synthetic fixtures. The supplied Atlas credential still grants write access beyond the demo database. An Atlas project administrator needs to issue a dedicated app credential with only `readWrite` on `thomas_express_demo` and scope it to the intended cluster. Replace only the URI in the ignored `.env`, retain the stable receipt secret, then restart port 3011 and recheck health and login. [progress.md](progress.md) records the latest release and live Atlas evidence. Staff dashboard layout and operations-detail navigation remain a later UI round.
+Record at `http://localhost:3011/` using the standard synthetic fixtures. The supplied Atlas credential still grants write access beyond the demo database. An Atlas project administrator needs to issue a dedicated app credential with only `readWrite` on `thomas_express_demo` and scope it to the intended cluster. Replace only the URI in the ignored `.env`, retain the stable receipt secret, then restart port 3011 and recheck health and login. [progress.md](progress.md) records the latest release and live Atlas evidence. The mobile operations queue and detail navigation are included in the current local review. Inspect the new phone layout and obtain explicit push approval before publication.
 
 Merged PRs: https://github.com/use1essx/Thomas-express/pull/7 (Phase 1), https://github.com/use1essx/Thomas-express/pull/8 (language), https://github.com/use1essx/Thomas-express/pull/9 (records/cleanup). This was user-directed integration; it does not constitute independent review. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`.

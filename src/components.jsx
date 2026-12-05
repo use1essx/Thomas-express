@@ -100,6 +100,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
           key={s.id}
           data-parcel-id={s.id}
           onClick={() => onOpen(s.id)}
+          aria-describedby={`description-${s.id} status-${s.id}`}
           aria-label={t('View parcel {tracking}', { tracking: s.trackingNumber })}
         >
           <span className="parcel-identity">
@@ -107,7 +108,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
               <Package size={20} />
             </span>
             <span>
-              <strong>{s.description}</strong>
+              <strong id={`description-${s.id}`}>{s.description}</strong>
               <small>{s.trackingNumber}</small>
             </span>
           </span>
@@ -120,7 +121,7 @@ export function ParcelTable({ shipments, onOpen, operations = false }) {
               {s.receiverName}
             </small>
           </span>
-          <span>
+          <span className="parcel-status" id={`status-${s.id}`}>
             <Status status={s.status} />
           </span>
           <span className="parcel-method">

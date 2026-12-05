@@ -1,5 +1,6 @@
 import {
   Check,
+  ChevronRight,
   Clock3,
   Inbox,
   MapPin,
@@ -84,7 +85,7 @@ export default function Overview({ user, operations, list, view, onView, onRefre
     <div className={operations ? 'operations-overview' : 'customer-overview'}>
       <div className="page-heading overview-heading">
         <div>
-          <h1>{t(operations ? 'Keep the city moving.' : 'Your parcels')}</h1>
+          <h1>{t(operations ? 'Operations' : 'Your parcels')}</h1>
           {operations && <p>{t('Assign, collect and hand over. One clear step at a time.')}</p>}
         </div>
         <button className="button primary" onClick={create}>
@@ -148,7 +149,9 @@ export default function Overview({ user, operations, list, view, onView, onRefre
             aria-pressed={filter === 'pickup'}
             onClick={() => onView({ ...view, filter: 'pickup' })}
           >
-            <span>{t('Awaiting my pickup')}</span>
+            <span>
+              {t('Awaiting my pickup')} <ChevronRight size={14} aria-hidden="true" />
+            </span>
             <strong>{updatedAt ? shipments.filter(awaitingMyPickup).length : '—'}</strong>
           </button>
         </section>

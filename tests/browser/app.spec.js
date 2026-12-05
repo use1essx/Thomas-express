@@ -52,7 +52,8 @@ test('sender creates a parcel and receiver can see it in received parcels', asyn
   await expect(page.getByRole('button', { name: `View parcel ${tracking}` })).toBeVisible();
 });
 
-test('receiver reveals pickup code and operator completes pickup', async ({ page }) => {
+test('receiver reveals pickup code and operator completes pickup on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await login(page);
   await page.getByRole('button', { name: 'Received', exact: true }).click();
   await page.getByRole('button', { name: 'View parcel TEDEMO000002' }).click();
@@ -64,8 +65,13 @@ test('receiver reveals pickup code and operator completes pickup', async ({ page
   await login(page, 'operator');
   await page.getByRole('button', { name: 'Operations', exact: true }).click();
   await page.getByRole('button', { name: 'View parcel TEDEMO000002' }).click();
+  const handover = page.getByRole('button', { name: 'Confirm handover' });
+  await expect(handover).toBeInViewport({ ratio: 1 });
+  const action = await handover.boundingBox();
+  const navigation = await page.getByRole('navigation').boundingBox();
+  expect(action.y + action.height).toBeLessThanOrEqual(navigation.y);
   await page.getByLabel('Receipt code').fill(code);
-  await page.getByRole('button', { name: 'Confirm handover' }).click();
+  await handover.click();
   await expect(page.getByTestId('detail-status')).toHaveText('Picked up');
 });
 
@@ -148,4 +154,41 @@ test('doorstep handover works in the browser and customer has no operations navi
   await page.getByLabel('Receipt code').fill(code);
   await page.getByRole('button', { name: 'Confirm handover' }).click();
   await expect(page.getByTestId('detail-status')).toHaveText('Delivered');
+});
+
+test('narrow phone navigation keeps the queue, current section and form controls reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await login(page, 'operator');
+  const nav = page.getByRole('navigation');
+  const overview = nav.getByRole('button', { name: 'Overview' });
+  const operations = nav.getByRole('button', { name: 'Operations' });
+  const back = page.getByRole('button', { name: 'Back to parcels' });
+  for (const section of [overview, operations]) {
+    await section.click();
+    await page.locator('.parcel-row').first().click();
+    await expect(page.getByRole('heading', { name: 'Parcel details' })).toBeVisible();
+    await expect(section).toHaveAttribute('aria-current', 'location');
+    await back.click();
+    await expect(section).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('.parcel-row').first()).toBeVisible();
+  }
+  await page.getByTestId('language-selector').selectOption('zh-HK');
+  await expect(page.locator('.stat-card > strong')).toHaveText([
+    /^\d+$/,
+    /^\d+$/,
+    /^\d+$/,
+    /^\d+$/,
+  ]);
+  await expect(page.locator('.parcel-row').first()).toBeInViewport({ ratio: 1 });
+  await nav.getByRole('button', { name: '建立寄件單' }).click();
+  await expect(page.locator('#senderName')).toBeVisible();
+  const submit = page.locator('.form-actions [type=submit]');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  const confirm = await submit.boundingBox();
+  const bar = await nav.boundingBox();
+  expect(confirm.y + confirm.height).toBeLessThanOrEqual(bar.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
