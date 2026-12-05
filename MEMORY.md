@@ -2,11 +2,11 @@
 
 ## Status
 
-The local mobile UI branch `feature/mobile-workspace` starts at `origin/main` (`03655be`). The user requested a separate PR and will authorize the push after reviewing. The mobile checkout uses locally seeded synthetic data. The earlier Phase 1 and Atlas verification records are in progress.md.
+The mobile UI and Google Maps changes are on `feature/mobile-workspace`, based on `03655be`. The user authorized publishing the branch for review. [Draft PR #12](https://github.com/use1essx/Thomas-express/pull/12) targets `main`. Merge approval is pending. The mobile checkout uses locally seeded synthetic data. The earlier Phase 1 and Atlas verification records are in progress.md.
 
 Customer navigation now stays within thumb reach. Parcel rows show the route and status, and the operator's next action precedes the delivery timeline. At 390 × 844 the first customer parcel moved from y=563 to 405 CSS px and Confirm handover from y=2220 to 478 CSS px. The production build, 37 Node checks and 18 Chromium cases passed. English and zh-HK layouts were also checked at widths from 320 to 1440 CSS px. Physical-device Safari and teammate review are pending.
 
-The user also requested Google Maps on both phone and desktop. A live check on the 390 × 844 and 1280 × 900 previews showed Google road tiles and a Kwun Tong to Central route for TEDEMO000001. The recording can show this suggested route alongside the event timeline. Review remains local pending explicit push approval.
+The user also requested Google Maps on both phone and desktop. A live check on the 390 × 844 and 1280 × 900 previews showed Google road tiles and a Kwun Tong to Central route for TEDEMO000001. The recording can show this suggested route alongside the event timeline.
 
 ## Root causes
 
@@ -22,7 +22,7 @@ The user also requested Google Maps on both phone and desktop. A live check on t
 
 - Every human and AI contributor must read progress.md/MEMORY.md before work and update BOTH after any code, UI/UX, documentation, test, configuration, tooling or decision change. Preserve dated evidence in progress; keep this file a concise current snapshot. AGENTS.md and CONTRIBUTING.md define the mandatory workflow.
 - Root Plan.md, task_plan.md and findings.md were retired on 2026-10-30; do not recreate competing status ledgers. Product context remains in PRODUCT.md, business/design detail in docs/scope.md and docs/implementation.md, and the scoped UI/UX plan in docs/ui-ux-improvement-plan.md.
-- User explicitly instructed local-only work: do not git push or create/update remote PRs until the user explicitly asks to push. Keep planning and review local in the meantime.
+- User explicitly instructed local-only work: do not git push or create/update remote PRs until the user explicitly asks to push. The December 5 authorization covers the feature branch and draft PR #12.
 - On 2026-12-01 the user authorized publishing this specific Phase 1 release through a feature branch and pull request targeting `main`, following repository review rules. The repository remains private.
 - React/Vite + Express + official MongoDB driver, JavaScript ESM, Node 24.
 - Local MongoDB through mongodb-memory-server is the default and keeps development records in `.data/mongodb`. Atlas uses the existing driver and ignored `.env`. The driver retains journaled writes and honors `w=majority` from the URI. All backend instances sharing the Atlas database must use the same stable server-side session secret. `/api/health` identifies the selected database.
@@ -38,6 +38,6 @@ The user also requested Google Maps on both phone and desktop. A live check on t
 
 ## Next steps
 
-Record at `http://localhost:3011/` using the standard synthetic fixtures. The supplied Atlas credential still grants write access beyond the demo database. An Atlas project administrator needs to issue a dedicated app credential with only `readWrite` on `thomas_express_demo` and scope it to the intended cluster. Replace only the URI in the ignored `.env`, retain the stable receipt secret, then restart port 3011 and recheck health and login. [progress.md](progress.md) records the latest release and live Atlas evidence. The mobile operations queue and detail navigation are included in the current local review. Inspect the new phone layout and obtain explicit push approval before publication.
+Record at `http://localhost:3011/` using the standard synthetic fixtures. The supplied Atlas credential still grants write access beyond the demo database. An Atlas project administrator needs to issue a dedicated app credential with only `readWrite` on `thomas_express_demo` and scope it to the intended cluster. Replace only the URI in the ignored `.env`, retain the stable receipt secret, then restart port 3011 and recheck health and login. [progress.md](progress.md) records the latest release and live Atlas evidence. The mobile operations queue and detail navigation are in draft PR #12. The next step is the user and teammate review before any merge decision.
 
 Merged PRs: https://github.com/use1essx/Thomas-express/pull/7 (Phase 1), https://github.com/use1essx/Thomas-express/pull/8 (language), https://github.com/use1essx/Thomas-express/pull/9 (records/cleanup). This was user-directed integration; it does not constitute independent review. Run `npm run db` in one terminal, then `npm run seed` and `npm run dev` in another. Open http://127.0.0.1:5173/. Checks: `npm run check`, `npm run test:e2e`, `npm run format:check`.
