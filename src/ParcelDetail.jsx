@@ -14,7 +14,7 @@ import {
 import { flows, isComplete, isReady, statuses } from '../shared/catalog.js';
 import { api, navigate } from './api.js';
 import { Busy, Field, Status } from './components.jsx';
-import RouteMap from './RouteMap.jsx';
+import JourneyMap from './JourneyMap.jsx';
 import { useLanguage } from './Language.jsx';
 
 const nextLabels = {
@@ -29,7 +29,7 @@ const waitingMessages = {
   to_pickup_point: 'Wait until the parcel is ready for pickup.',
 };
 
-export default function ParcelDetail({ id, user, initialShipment = null, onChanged }) {
+export default function ParcelDetail({ id, user, backRoute, initialShipment = null, onChanged }) {
   const { t, placeName, dateTime } = useLanguage();
   const [shipment, setShipment] = useState(initialShipment);
   const [createdTracking] = useState(initialShipment?.trackingNumber);
@@ -128,10 +128,7 @@ export default function ParcelDetail({ id, user, initialShipment = null, onChang
         <button className="text-button" onClick={refresh} disabled={busy}>
           {t('Try again')}
         </button>
-        <button
-          className="text-button"
-          onClick={() => navigate(user.isOperator ? '/operations' : '/')}
-        >
+        <button className="text-button" onClick={() => navigate(backRoute)}>
           {t('Back to parcels')}
         </button>
       </div>
@@ -156,7 +153,7 @@ export default function ParcelDetail({ id, user, initialShipment = null, onChang
       : 'Waiting for the courier to hand over the parcel.';
   return (
     <div className="parcel-detail">
-      <button className="back-link" onClick={() => navigate(user.isOperator ? '/operations' : '/')}>
+      <button className="back-link" onClick={() => navigate(backRoute)}>
         <ArrowLeft size={16} /> {t('Back to parcels')}
       </button>
       <div className="page-heading detail-heading">
@@ -166,8 +163,12 @@ export default function ParcelDetail({ id, user, initialShipment = null, onChang
             <p className="tracking-heading" data-testid="tracking-number">
               {s.trackingNumber}
             </p>
-            <button className="button outline copy-tracking" onClick={copyTracking}>
-              <Copy size={16} aria-hidden="true" /> {t('Copy tracking number')}
+            <button
+              className="button outline copy-tracking"
+              aria-label={t('Copy tracking number')}
+              onClick={copyTracking}
+            >
+              <Copy size={16} aria-hidden="true" /> <span>{t('Copy tracking number')}</span>
             </button>
           </div>
         </div>
@@ -245,104 +246,7 @@ export default function ParcelDetail({ id, user, initialShipment = null, onChang
         </section>
       )}
       <div className="detail-grid">
-        <div className="detail-main">
-          <section className="panel route-panel">
-            <div className="panel-heading">
-              <h2>{t('The journey')}</h2>
-            </div>
-            <RouteMap shipment={s} />
-            <div className="journey-stops">
-              <div>
-                <span className="stop-dot origin-dot" />
-                <span>
-                  <small>{t('FROM')}</small>
-                  <strong>{placeName(s.origin)}</strong>
-                  <span>{s.senderAddress}</span>
-                </span>
-              </div>
-              <ArrowRight size={18} />
-              <div>
-                <span className="stop-dot destination-dot" />
-                <span>
-                  <small>{t('TO')}</small>
-                  <strong>{placeName(s.pickupPoint ?? s.destination)}</strong>
-                  <span>{s.receiverAddress}</span>
-                </span>
-              </div>
-            </div>
-          </section>
-          <section className="panel parcel-info">
-            <div className="panel-heading">
-              <h2>{t('A little about this parcel')}</h2>
-              <Package size={19} />
-            </div>
-            <div className="info-grid">
-              <div>
-                <small>{t('CONTENTS')}</small>
-                <strong>{s.description}</strong>
-              </div>
-              <div>
-                <small>{t('WEIGHT')}</small>
-                <strong>
-                  {s.weight} {t('kg')}
-                </strong>
-              </div>
-              <div>
-                <small>{t('SENDER')}</small>
-                <strong>{s.senderName}</strong>
-                <span>{s.senderPhone}</span>
-              </div>
-              <div>
-                <small>{t('RECEIVER')}</small>
-                <strong>{s.receiverName}</strong>
-                <span>{s.receiverPhone}</span>
-              </div>
-              <div>
-                <small>{t('CREATED')}</small>
-                <strong>{dateTime(s.createdAt)}</strong>
-              </div>
-              <div>
-                <small>{t('COURIER')}</small>
-                <strong>{s.courier ?? t('Awaiting assignment')}</strong>
-              </div>
-            </div>
-          </section>
-        </div>
         <aside className="detail-aside">
-          <section className="panel timeline-panel">
-            <div className="panel-heading">
-              <h2>{t('Delivery timeline')}</h2>
-              <span className="live-dot" />
-            </div>
-            <ol className="timeline">
-              {s.events.map((event, index) => (
-                <li
-                  key={`${event.at}-${index}`}
-                  className={index === s.events.length - 1 ? 'current' : ''}
-                >
-                  <span className="timeline-marker">
-                    {index === s.events.length - 1 ? <MapPin size={12} /> : <Check size={11} />}
-                  </span>
-                  <div>
-                    <strong>
-                      {event.kind === 'assignment'
-                        ? event.note.startsWith('Assigned to ')
-                          ? t('Assigned to {courier}', {
-                              courier: event.note.slice('Assigned to '.length),
-                            })
-                          : event.note
-                        : event.kind === 'code_reissued'
-                          ? t('Receipt code reissued')
-                          : t(statuses[event.status])}
-                    </strong>
-                    <span>{dateTime(event.at)}</span>
-                    <small>{event.actorName}</small>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="time-note">{t('All times shown in Hong Kong time.')}</p>
-          </section>
           {user.isOperator && (
             <section className="panel operation-panel">
               <div className="panel-heading">
@@ -435,7 +339,104 @@ export default function ParcelDetail({ id, user, initialShipment = null, onChang
               )}
             </section>
           )}
+          <section className="panel timeline-panel">
+            <div className="panel-heading">
+              <h2>{t('Delivery timeline')}</h2>
+              <span className="live-dot" />
+            </div>
+            <ol className="timeline">
+              {s.events.map((event, index) => (
+                <li
+                  key={`${event.at}-${index}`}
+                  className={index === s.events.length - 1 ? 'current' : ''}
+                >
+                  <span className="timeline-marker">
+                    {index === s.events.length - 1 ? <MapPin size={12} /> : <Check size={11} />}
+                  </span>
+                  <div>
+                    <strong>
+                      {event.kind === 'assignment'
+                        ? event.note.startsWith('Assigned to ')
+                          ? t('Assigned to {courier}', {
+                              courier: event.note.slice('Assigned to '.length),
+                            })
+                          : event.note
+                        : event.kind === 'code_reissued'
+                          ? t('Receipt code reissued')
+                          : t(statuses[event.status])}
+                    </strong>
+                    <span>{dateTime(event.at)}</span>
+                    <small>{event.actorName}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="time-note">{t('All times shown in Hong Kong time.')}</p>
+          </section>
         </aside>
+        <div className="detail-main">
+          <section className="panel route-panel">
+            <div className="panel-heading">
+              <h2>{t('The journey')}</h2>
+            </div>
+            <JourneyMap origin={s.origin} destination={s.destination} />
+            <div className="journey-stops">
+              <div>
+                <span className="stop-dot origin-dot" />
+                <span>
+                  <small>{t('FROM')}</small>
+                  <strong>{placeName(s.origin)}</strong>
+                  <span>{s.senderAddress}</span>
+                </span>
+              </div>
+              <ArrowRight size={18} />
+              <div>
+                <span className="stop-dot destination-dot" />
+                <span>
+                  <small>{t('TO')}</small>
+                  <strong>{placeName(s.pickupPoint ?? s.destination)}</strong>
+                  <span>{s.receiverAddress}</span>
+                </span>
+              </div>
+            </div>
+          </section>
+          <section className="panel parcel-info">
+            <div className="panel-heading">
+              <h2>{t('A little about this parcel')}</h2>
+              <Package size={19} />
+            </div>
+            <div className="info-grid">
+              <div>
+                <small>{t('CONTENTS')}</small>
+                <strong>{s.description}</strong>
+              </div>
+              <div>
+                <small>{t('WEIGHT')}</small>
+                <strong>
+                  {s.weight} {t('kg')}
+                </strong>
+              </div>
+              <div>
+                <small>{t('SENDER')}</small>
+                <strong>{s.senderName}</strong>
+                <span>{s.senderPhone}</span>
+              </div>
+              <div>
+                <small>{t('RECEIVER')}</small>
+                <strong>{s.receiverName}</strong>
+                <span>{s.receiverPhone}</span>
+              </div>
+              <div>
+                <small>{t('CREATED')}</small>
+                <strong>{dateTime(s.createdAt)}</strong>
+              </div>
+              <div>
+                <small>{t('COURIER')}</small>
+                <strong>{s.courier ?? t('Awaiting assignment')}</strong>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

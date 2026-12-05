@@ -334,18 +334,18 @@ small {
   letter-spacing: 1.7px;
   font-weight: 700;
 }
-.login-story h1 {
+.login-story .story-title {
   font-size: clamp(42px, 4.4vw, 66px);
   font-weight: 580;
   letter-spacing: -2.8px;
   line-height: 1.09;
   margin: 25px 0;
 }
-.login-story h1 em {
+.login-story .story-title em {
   color: #658060;
   font-style: normal;
 }
-.login-story-content > p {
+.login-story-content > p:not(.story-title) {
   font-size: 14px;
   max-width: 365px;
   line-height: 1.9;
@@ -403,7 +403,7 @@ small {
   margin: auto;
   padding: 65px 0;
 }
-.login-form-wrap h2 {
+.login-form-wrap h1 {
   font-size: 35px;
   letter-spacing: -1.2px;
   font-weight: 650;
@@ -1202,7 +1202,14 @@ small {
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 285px;
+  grid-template-areas: 'journey activity';
   gap: 22px;
+}
+.detail-main {
+  grid-area: journey;
+}
+.detail-aside {
+  grid-area: activity;
 }
 .detail-main,
 .detail-aside {
@@ -1211,9 +1218,36 @@ small {
   flex-direction: column;
   gap: 22px;
 }
-.route-panel .route-map > svg {
-  min-height: 240px;
-  max-height: 340px;
+.journey-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 42vh, 440px);
+  border: 0;
+  background: var(--sage);
+}
+.journey-map-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.journey-map-caption p,
+.journey-map-note {
+  color: var(--secondary-ink);
+  font-size: var(--label-type);
+}
+.journey-map-caption p {
+  flex: 1 1 13rem;
+}
+.journey-map-caption a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.journey-map-note {
+  padding: var(--space-4);
 }
 .journey-stops {
   padding: 23px;
@@ -1443,6 +1477,10 @@ small {
   color: #8d9b7c;
 }
 
+.compact-locale,
+.customer-summary > button svg {
+  display: none;
+}
 .language-selector {
   display: inline-flex;
   align-items: center;
@@ -1471,26 +1509,6 @@ html[lang='zh-HK'] h1,
 html[lang='zh-HK'] h2,
 html[lang='zh-HK'] .section-kicker {
   letter-spacing: 0;
-}
-@media (max-width: 700px) {
-  .topbar-right {
-    gap: 7px;
-  }
-  .topbar-right .prototype-tag {
-    display: none;
-  }
-  .breadcrumb {
-    min-width: 0;
-  }
-  .breadcrumb strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .language-selector select {
-    min-width: 110px;
-    font-size: 11px;
-  }
 }
 
 @media (min-width: 1600px) {
@@ -1609,7 +1627,8 @@ html[lang='zh-HK'] .section-kicker {
     align-self: start;
   }
   .detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-areas: 'activity' 'journey';
+    grid-template-columns: minmax(0, 1fr);
   }
   .detail-aside {
     display: grid;
@@ -1632,347 +1651,6 @@ html[lang='zh-HK'] .section-kicker {
   .login-panel {
     padding-left: 30px;
     padding-right: 30px;
-  }
-}
-@media (max-width: 700px) {
-  .login-page {
-    grid-template-columns: 1fr;
-  }
-  .login-story {
-    padding: 23px 25px;
-  }
-  .login-story-content {
-    padding: 28px 0 0;
-  }
-  .login-story h1 {
-    font-size: 38px;
-    letter-spacing: -1.8px;
-    margin: 15px 0;
-  }
-  .login-story h1 br {
-    display: none;
-  }
-  .login-story-content > p {
-    font-size: 12px;
-  }
-  .login-map,
-  .login-promises,
-  .login-story footer {
-    display: none;
-  }
-  .login-story .eyebrow {
-    font-size: 7px;
-  }
-  .login-panel {
-    padding: 25px;
-  }
-  .login-form-wrap {
-    max-width: none;
-    padding: 35px 0;
-  }
-  .login-form-wrap h2 {
-    font-size: 31px;
-  }
-  .login-panel footer {
-    font-size: 9px;
-  }
-  .app-layout {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: relative;
-    padding: 17px 20px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 13px;
-  }
-  .sidebar .brand {
-    font-size: 19px;
-    margin: 0;
-    gap: 8px;
-  }
-  .sidebar .brand-mark {
-    width: 33px;
-    height: 35px;
-  }
-  .sidebar-label,
-  .sidebar-note {
-    display: none;
-  }
-  .sidebar nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    flex-direction: row;
-    gap: 5px;
-  }
-  .sidebar nav button {
-    min-height: 44px;
-    width: auto;
-    font-size: 11px;
-    padding: 10px 13px;
-    border-radius: 7px 7px 0 0;
-    gap: 7px;
-  }
-  .sidebar nav svg {
-    width: 16px;
-  }
-  .nav-active-dot {
-    display: none !important;
-  }
-  .sidebar-bottom {
-    grid-column: 2;
-    grid-row: 1;
-    min-height: 36px;
-    border: 0;
-    gap: 3px;
-  }
-  .sidebar-bottom > div {
-    display: none;
-  }
-  .avatar {
-    width: 30px;
-    height: 30px;
-    font-size: 10px;
-  }
-  .sidebar-bottom .icon-button {
-    width: 36px;
-    height: 36px;
-  }
-  .topbar {
-    min-height: 53px;
-    padding: 0 20px;
-  }
-  .topbar-right {
-    gap: 12px;
-  }
-  .topbar-avatar {
-    display: none;
-  }
-  .service-tag {
-    font-size: 9px;
-  }
-  .breadcrumb {
-    gap: 9px;
-  }
-  .prototype-tag {
-    font-size: 8px;
-    padding: 4px 6px;
-  }
-  .workspace main {
-    padding: 25px 20px 0;
-  }
-  .page-heading {
-    display: block;
-    margin-bottom: 23px;
-  }
-  .page-heading h1 {
-    font-size: 27px;
-    letter-spacing: -0.9px;
-  }
-  .page-heading p {
-    font-size: 11px;
-  }
-  .page-heading > .button {
-    margin-top: 20px;
-    min-height: 44px;
-    font-size: 12px;
-  }
-  .section-kicker {
-    font-size: 8px;
-    margin-bottom: 10px;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 11px;
-    margin-bottom: 20px;
-  }
-  .stat-card {
-    padding: 14px 15px;
-  }
-  .stat-top > span:first-child {
-    font-size: 11px;
-  }
-  .stat-card > strong {
-    font-size: 29px;
-  }
-  .stat-card > small {
-    font-size: 11px;
-  }
-  .shipments-heading {
-    padding: 19px 17px 15px;
-  }
-  .table-toolbar {
-    padding: 0 17px 15px;
-    gap: 13px;
-  }
-  .tabs {
-    width: 100%;
-  }
-  .tabs button {
-    flex: 1;
-    justify-content: center;
-    min-height: 44px;
-    padding: 7px 8px;
-    font-size: 12px;
-  }
-  .search-field input {
-    min-height: 42px;
-    font-size: 12px;
-  }
-  .parcel-table-head {
-    display: none;
-  }
-  .parcel-row {
-    grid-template-columns: 1fr auto;
-    padding: 17px;
-    gap: 13px;
-  }
-  .parcel-identity {
-    grid-column: 1;
-    gap: 10px;
-  }
-  .parcel-identity strong {
-    font-size: 12px;
-    max-width: 190px;
-  }
-  .parcel-identity small {
-    font-size: 10px;
-  }
-  .parcel-icon {
-    width: 31px;
-    height: 35px;
-  }
-  .parcel-row > span:nth-child(3) {
-    grid-row: 2;
-    grid-column: 2;
-    text-align: right;
-  }
-  .parcel-route {
-    grid-row: 2;
-    grid-column: 1;
-    padding-left: 41px;
-    font-size: 11px;
-  }
-  .parcel-route small {
-    display: none;
-  }
-  .row-arrow {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .status {
-    font-size: 10px;
-    padding: 5px 6px;
-  }
-  .table-footer {
-    padding: 13px 17px;
-    font-size: 8px;
-  }
-  .table-footer > span:last-child {
-    display: none;
-  }
-  .form-section {
-    padding: 21px 18px;
-  }
-  .form-section-title {
-    margin-bottom: 23px;
-    gap: 11px;
-  }
-  .form-section-title h2 {
-    font-size: 16px;
-  }
-  .form-section-title p {
-    font-size: 10px;
-  }
-  .form-grid,
-  .delivery-choices {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .delivery-choices {
-    gap: 11px;
-  }
-  .delivery-choice {
-    padding: 16px;
-  }
-  .delivery-choice small {
-    font-size: 10px;
-  }
-  .form-actions {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-  }
-  .form-actions p {
-    font-size: 9px;
-  }
-  .detail-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-  }
-  .detail-heading .tracking-heading {
-    font-size: 10px;
-    letter-spacing: 0.3px;
-    overflow-wrap: anywhere;
-  }
-  .detail-heading-actions {
-    gap: 0;
-  }
-  .detail-heading-actions .status {
-    font-size: 9px;
-  }
-  .detail-grid {
-    gap: 18px;
-  }
-  .detail-main,
-  .detail-aside {
-    gap: 18px;
-  }
-  .detail-aside {
-    display: flex;
-    flex-direction: column;
-  }
-  .detail-aside > section {
-    width: 100%;
-  }
-  .panel-heading {
-    padding: 19px;
-  }
-  .journey-stops {
-    padding: 21px 18px;
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .journey-stops > svg {
-    display: none;
-  }
-  .info-grid {
-    padding: 0 19px 23px;
-    gap: 22px 16px;
-  }
-  .info-grid strong {
-    font-size: 11px;
-  }
-  .receipt-panel {
-    padding: 23px 19px;
-    gap: 13px;
-  }
-  .receipt-panel h2 {
-    font-size: 18px;
-  }
-  .receipt-panel p {
-    font-size: 10px;
-  }
-  .receipt-code {
-    font-size: 29px;
-    letter-spacing: 6px;
   }
 }
 /* Customer workspace */
@@ -2272,9 +1950,7 @@ html[lang='zh-HK'] .section-kicker {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .shipments-panel .status,
-.parcel-detail .status,
-.parcel-detail .map-route-tag,
-.parcel-detail .map-disclaimer {
+.parcel-detail .status {
   font-size: var(--metadata-type);
 }
 .status-neutral {
@@ -2292,68 +1968,6 @@ html[lang='zh-HK'] .section-kicker {
   .customer-overview .parcel-table-head > :nth-child(4),
   .customer-overview .parcel-row .parcel-method {
     display: block;
-  }
-}
-@media (max-width: 700px) {
-  .customer-overview h1,
-  .create-page h1,
-  .parcel-detail h1 {
-    font-size: 1.5rem;
-  }
-  .customer-overview .overview-heading {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .customer-overview .overview-heading .button {
-    margin-top: 0;
-  }
-  .customer-summary > * {
-    padding-inline: var(--space-2);
-  }
-  .customer-overview .tabs button {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-  .customer-overview .tabs svg {
-    display: none;
-  }
-  .customer-overview .parcel-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-    gap: var(--space-2);
-  }
-  .customer-overview .parcel-identity {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    padding-right: var(--space-6);
-  }
-  .customer-overview .parcel-method {
-    grid-column: 1;
-    grid-row: 2;
-    padding-left: 39px;
-    overflow-wrap: anywhere;
-  }
-  .customer-overview .parcel-method small {
-    display: none;
-  }
-  .parcel-detail .detail-heading {
-    align-items: start;
-  }
-  .parcel-detail .detail-heading-actions {
-    margin-top: 0;
-  }
-  .parcel-detail .map-label,
-  .parcel-detail .map-district {
-    display: none;
-  }
-  .parcel-detail .map-route-tag,
-  .parcel-detail .map-disclaimer {
-    position: static;
-    margin-inline: var(--space-2);
-  }
-  .parcel-detail .map-route-tag > span {
-    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

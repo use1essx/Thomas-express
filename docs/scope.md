@@ -23,7 +23,7 @@ Basic account/password login, logout and eight-hour cookie sessions are implemen
 1. **Create shipment:** authenticated Customer provides names, eight-digit demo phone numbers, pickup address/district, an explicit Receiver account, description and weight greater than 0 and at most 30 kg. Select doorstep address/district or one of three synthetic pickup points. Generate a unique tracking number.
 2. **Assignment and collection:** operator assigns a demo courier before collection; both actions have separate audit events.
 3. **Delivery and handover:** follow the chosen delivery branch. Only the Receiver can reveal the code; the operator must verify it to finish. Codes expire after 24 hours, lock after five wrong attempts, and can be explicitly reissued while ready.
-4. **Tracking:** Customer sees only their own sent/received shipments, chronological history and a locally rendered SVG schematic. Every accepted state change records time and actor. Refresh to fetch new progress.
+4. **Tracking:** Customer sees only their own sent/received shipments, chronological history and a Google Maps view of the selected Hong Kong districts. A cross-district shipment shows suggested driving directions. Every accepted state change records time and actor. Refresh to fetch new progress.
 
 Doorstep: Pending collection → Collected → Out for delivery → Delivered by code verification.
 
@@ -36,7 +36,7 @@ No skipping or reversing states. Invalid or unauthorized requests cannot update 
 - One pickup and one destination per shipment; doorstep delivery or staffed demo pickup point.
 - React responsive web app and Express API. Local MongoDB is the default, with optional MongoDB Atlas for the demo database. See [implementation](implementation.md).
 - One combined Customer/operator application, with selectable English and zh-HK interface text; browser-local language preference. Language changes do not change access or business data.
-- No real SF integration, real payments, live GPS, automatic routing, international customs, locker hardware, multi-hub sorting or warehouse inventory.
+- No real SF integration, real payments, live GPS, automated courier dispatch or route optimization, international customs, locker hardware, multi-hub sorting or warehouse inventory.
 - Cancellation, failed delivery, returns, pricing and notifications are optional future work, not initial commitments.
 
 ## Items still requiring human confirmation

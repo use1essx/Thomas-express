@@ -60,7 +60,10 @@ test('Chinese mobile shipment form keeps entered data when switching languages a
   await expect(page.getByTestId('detail-status')).toHaveText('待收件');
   await expect(page.getByText('測試書本，不應被翻譯', { exact: true })).toBeVisible();
   await expect(page.getByText('中環包裹站', { exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: /示意路線/ })).toBeVisible();
+  const map = page.getByTitle('Google 地圖：由觀塘前往中環的駕駛路線');
+  await expect(map).toBeVisible();
+  expect(new URL(await map.getAttribute('src')).searchParams.get('hl')).toBe('zh-HK');
+  await expect(page.getByRole('link', { name: '在 Google 地圖開啟' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/zh-hk-mobile-detail.png', fullPage: true });
 });

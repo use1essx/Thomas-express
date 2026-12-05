@@ -20,7 +20,7 @@ An independent SF Express-inspired educational logistics prototype for COMP3500S
 
 ## Operating Context
 
-One responsive React application serves Customer and operator, sharing an Express API and local MongoDB. Doorstep delivery and staffed synthetic pickup points are supported. Receipt codes are single-use, valid for 24 hours and locked after five incorrect attempts; operator reissue is available while ready. Route maps are explicitly illustrative, not live GPS or actual road routing.
+One responsive React application serves Customer and operator, sharing an Express API and local MongoDB. Doorstep delivery and staffed synthetic pickup points are supported. Receipt codes are single-use, valid for 24 hours and locked after five incorrect attempts; operator reissue is available while ready. The journey uses Google Maps for suggested road directions between the selected Hong Kong districts. Parcel progress comes from recorded shipment events.
 
 ## Capabilities and Constraints
 

@@ -16,6 +16,7 @@ export function createApp({ db, secret, origins = [], secureCookie = false }) {
     helmet({
       contentSecurityPolicy: {
         directives: {
+          'frame-src': ["'self'", 'https://www.google.com'],
           'style-src': ["'self'", "'unsafe-inline'"],
           'upgrade-insecure-requests': null,
         },

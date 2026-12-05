@@ -37,6 +37,10 @@ function Workspace({ user, onLogout }) {
   const [created, setCreated] = useState(null);
   const returnPositions = useRef(new Map());
   const previousDetail = useRef(null);
+  const detailBackRoute =
+    returnPositions.current.get(detailId)?.route ?? (user.isOperator ? '/operations' : '/');
+  const operationsActive = isOperations || (detailId && detailBackRoute === '/operations');
+  const overviewActive = route !== '/new' && !operationsActive;
   const refresh = () => {
     setList((current) => ({ ...current, error: '', busy: true }));
     setRevision((current) => current + 1);
@@ -149,18 +153,24 @@ function Workspace({ user, onLogout }) {
         <span className="sidebar-label">{t('YOUR WORKSPACE')}</span>
         <nav aria-label={t('Main navigation')}>
           <button
-            className={route !== '/new' && !isOperations ? 'active' : ''}
+            className={overviewActive ? 'active' : ''}
+            aria-current={overviewActive ? 'location' : undefined}
             onClick={() => navigate('/')}
           >
             <LayoutDashboard size={19} /> {t('Overview')}
             <span className="nav-active-dot" />
           </button>
-          <button className={route === '/new' ? 'active' : ''} onClick={() => navigate('/new')}>
+          <button
+            className={route === '/new' ? 'active' : ''}
+            aria-current={route === '/new' ? 'page' : undefined}
+            onClick={() => navigate('/new')}
+          >
             <Send size={19} /> {t('Create shipment')}
           </button>
           {user.isOperator && (
             <button
-              className={isOperations ? 'active' : ''}
+              className={operationsActive ? 'active' : ''}
+              aria-current={operationsActive ? 'location' : undefined}
               onClick={() => navigate('/operations')}
             >
               <Truck size={19} /> {t('Operations')}
@@ -178,7 +188,9 @@ function Workspace({ user, onLogout }) {
           <span>{t('LOCAL DELIVERY, HUMAN TOUCH.')}</span>
         </div>
         <div className="sidebar-bottom">
-          <span className="avatar">{user.displayName[0]}</span>
+          <span className="avatar" title={user.displayName}>
+            {user.displayName[0]}
+          </span>
           <div>
             <strong>{user.displayName}</strong>
             <small>{t(user.isOperator ? 'Demo operator' : 'Personal account')}</small>
@@ -248,6 +260,7 @@ function Workspace({ user, onLogout }) {
               key={detailId}
               id={detailId}
               user={user}
+              backRoute={detailBackRoute}
               initialShipment={created?.id === detailId ? created : null}
               onChanged={refresh}
             />
